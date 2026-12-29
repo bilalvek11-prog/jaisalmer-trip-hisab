@@ -1,0 +1,3399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jaisalmer Trip Hisab — Voice & Live Expense Splitter</title>
+  <meta name="theme-color" content="#92400E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Trip Hisab" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            sand: {
+              50: '#FDFBF7',
+              100: '#FAF4E8',
+              200: '#EFE3CC',
+              300: '#E2CCA3',
+              600: '#B45309',
+              700: '#92400E',
+              900: '#451A03',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #1C1917;
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .golden-header {
+      background: linear-gradient(135deg, #92400E 0%, #B45309 45%, #D97706 100%);
+    }
+    .tab-btn.active {
+      background-color: #B45309;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(180, 83, 9, 0.25);
+    }
+    .cat-chip.active {
+      background-color: #FEF3C7;
+      border-color: #D97706;
+      color: #92400E;
+      font-weight: 600;
+    }
+    .filter-pill.active {
+      background-color: #1C1917;
+      color: #FFFFFF;
+      border-color: #1C1917;
+    }
+    .mic-listening {
+      animation: micPulse 1.2s infinite;
+      background-color: #DC2626 !important;
+      color: #FFFFFF !important;
+    }
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* ======================================================
+       CLASSY NIGHT MODE (Obsidian & Warm Gold)
+       ====================================================== */
+    html.dark body {
+      background-color: #0D0C0B;
+      color: #F5F2EB;
+    }
+    html.dark .golden-header {
+      background: linear-gradient(135deg, #1C1510 0%, #3B2310 55%, #6B3A14 100%);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.22);
+    }
+    html.dark .bg-white {
+      background-color: #181614 !important;
+    }
+    html.dark .bg-sand-50,
+    html.dark .bg-sand-50\/50 {
+      background-color: #211E1B !important;
+    }
+    html.dark .bg-sand-100 {
+      background-color: #26221E !important;
+    }
+    html.dark .border-sand-200,
+    html.dark .border-sand-200\/70 {
+      border-color: #2F2A24 !important;
+    }
+    html.dark .text-stone-900 {
+      color: #F5F2EB !important;
+    }
+    html.dark .text-stone-800 {
+      color: #E7E5E4 !important;
+    }
+    html.dark .text-stone-700 {
+      color: #D6D3D1 !important;
+    }
+    html.dark .text-stone-600 {
+      color: #A8A29E !important;
+    }
+    html.dark .text-stone-500 {
+      color: #A8A29E !important;
+    }
+    html.dark .text-amber-800,
+    html.dark .text-amber-700 {
+      color: #FBBF24 !important;
+    }
+    html.dark input,
+    html.dark select {
+      background-color: #12100E !important;
+      color: #F5F2EB !important;
+      border-color: #352F29 !important;
+    }
+    html.dark input::placeholder {
+      color: #78716C !important;
+    }
+    html.dark .cat-chip.active {
+      background-color: rgba(217, 119, 6, 0.22) !important;
+      border-color: #F59E0B !important;
+      color: #FDE68A !important;
+    }
+    html.dark .filter-pill.active {
+      background-color: #D97706 !important;
+      border-color: #D97706 !important;
+      color: #FFFFFF !important;
+    }
+    html.dark .bg-emerald-50\/50,
+    html.dark .bg-emerald-50\/70,
+    html.dark .bg-emerald-50\/40,
+    html.dark .bg-emerald-50 {
+      background-color: rgba(6, 78, 59, 0.28) !important;
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    html.dark .bg-rose-50\/70,
+    html.dark .bg-rose-50\/20,
+    html.dark .bg-rose-50 {
+      background-color: rgba(136, 19, 55, 0.26) !important;
+      border-color: rgba(244, 63, 94, 0.35) !important;
+    }
+    html.dark .bg-amber-50,
+    html.dark .bg-amber-50\/50 {
+      background-color: rgba(180, 83, 9, 0.2) !important;
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    html.dark .bg-sky-50 {
+      background-color: rgba(3, 105, 161, 0.25) !important;
+      border-color: rgba(56, 189, 248, 0.35) !important;
+      color: #7DD3FC !important;
+    }
+    html.dark .bg-indigo-50 {
+      background-color: rgba(67, 56, 202, 0.25) !important;
+      border-color: rgba(129, 140, 248, 0.35) !important;
+      color: #C7D2FE !important;
+    }
+    html.dark .text-emerald-700,
+    html.dark .text-emerald-800 {
+      color: #34D399 !important;
+    }
+    html.dark .text-rose-600,
+    html.dark .text-rose-700,
+    html.dark .text-rose-800 {
+      color: #FB7185 !important;
+    }
+    html.dark .bg-white\/90 {
+      background-color: #1F1C19 !important;
+    }
+    html.dark .hover\:bg-sand-100:hover,
+    html.dark .hover\:bg-sand-50:hover {
+      background-color: #2A2520 !important;
+    }
+    html.dark #kpiCashCard {
+      background-color: #1E1A16 !important;
+      border: 1px solid rgba(245, 158, 11, 0.4) !important;
+    }
+    html.dark #liveSyncBanner { background: rgba(6, 78, 59, 0.35) !important; border-color: rgba(16, 185, 129, 0.35) !important; }
+    html.dark #liveSyncBannerText { color: #a7f3d0 !important; }
+    html.dark #liveSyncTime { color: #6ee7b7 !important; }
+    html.dark #btnSyncRefreshNow { background: rgba(16, 185, 129, 0.18) !important; border-color: rgba(16, 185, 129, 0.35) !important; color: #ecfdf5 !important; }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+  <!-- Header -->
+  <header class="golden-header text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-4 sm:py-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/25 shrink-0">
+            <i data-lucide="compass" class="w-6 h-6 text-amber-100"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight" data-i18n="appTitle">Jaisalmer Trip Hisab</h1>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-300/40 text-[10px] font-bold uppercase tracking-wider text-emerald-100">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                <span>LIVE</span>
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-amber-100/90" data-i18n="appSubtitle">View freely • Admin PIN required to edit</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <!-- Admin Lock / Unlock Button -->
+          <button id="btnAdminLock" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm">
+            <i id="adminLockIcon" data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span id="adminLockLabel">View Only</span>
+          </button>
+          <button id="btnDemo" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-medium transition flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span data-i18n="demoBtn">Demo</span>
+          </button>
+          <button id="btnCloudSync" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold transition flex items-center gap-1.5" title="Live Cloud Sync (Firebase)">
+            <span id="cloudDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+            <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+            <span id="cloudSyncLabel" class="hidden sm:inline">Live Sync</span>
+          </button>
+          <button id="btnShareWa" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline" data-i18n="shareBtn">Copy Report</span>
+          </button>
+          <button id="btnBackupModal" type="button" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-medium transition flex items-center gap-1.5" title="Backup & Export">
+            <i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline" data-i18n="backupBtn">Backup</span>
+          </button>
+          <button id="btnTheme" type="button" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 transition" title="Toggle Night Mode">
+            <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+          <button id="btnLang" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold transition">
+            हिं
+          </button>
+          <button id="btnResetModal" type="button" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 transition" title="Reset">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Top KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-4">
+        <div class="bg-white/12 backdrop-blur-sm rounded-xl p-3 border border-white/20">
+          <div class="text-[11px] uppercase tracking-wide text-amber-100/90 font-medium" data-i18n="kpiCollected">Total Collected</div>
+          <div id="kpiCollectedVal" class="text-lg sm:text-xl font-extrabold mt-0.5">₹0</div>
+          <div id="kpiOwnPocketSub" class="text-[10px] text-amber-100/80 mt-0.5 truncate">Collected in trip pool</div>
+        </div>
+        <div class="bg-white/12 backdrop-blur-sm rounded-xl p-3 border border-white/20">
+          <div class="text-[11px] uppercase tracking-wide text-amber-100/90 font-medium" data-i18n="kpiSpent">Total Spent</div>
+          <div id="kpiSpentVal" class="text-lg sm:text-xl font-extrabold mt-0.5">₹0</div>
+          <div id="kpiSpentSub" class="text-[10px] text-amber-100/80 mt-0.5 truncate">Pool: ₹0 • Friends: ₹0</div>
+        </div>
+        <div id="kpiCashCard" class="bg-white text-stone-900 rounded-xl p-3 shadow-sm">
+          <div class="text-[11px] uppercase tracking-wide text-amber-800 font-semibold" data-i18n="kpiCash">Pool Balance Left</div>
+          <div id="kpiCashVal" class="text-lg sm:text-xl font-extrabold text-amber-700 mt-0.5">₹0</div>
+          <div class="text-[10px] font-medium text-stone-500 mt-0.5 truncate" data-i18n="kpiCashSub">Available with Admin</div>
+        </div>
+        <div class="bg-white/12 backdrop-blur-sm rounded-xl p-3 border border-white/20">
+          <div class="text-[11px] uppercase tracking-wide text-amber-100/90 font-medium" data-i18n="kpiPerPerson">Avg / Person</div>
+          <div id="kpiPerPersonVal" class="text-lg sm:text-xl font-extrabold mt-0.5">₹0</div>
+          <div id="kpiFriendCountSub" class="text-[10px] text-amber-100/80 mt-0.5 truncate">Across 5 friends</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- View-Only Info Banner (Shown when locked) -->
+  <div id="viewOnlyBanner" class="max-w-5xl mx-auto px-4 mt-3">
+    <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-stone-700">
+        <i data-lucide="shield-check" class="w-4 h-4 text-amber-700 shrink-0"></i>
+        <span data-i18n="viewOnlyMsg">View-Only Mode active — friends can check all balances & passbook safely. Unlock with Admin PIN to make changes.</span>
+      </div>
+      <button id="btnBannerUnlock" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] transition shrink-0">
+        🔓 Unlock Admin
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 mt-4">
+    <!-- LIVE CLOUD SYNC STATUS BANNER (shown when connected) -->
+    <div id="liveSyncBanner" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shadow-sm">
+      <div class="flex items-center gap-2 text-xs text-emerald-900">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot shrink-0"></span>
+        <span id="liveSyncBannerText" class="font-semibold">Live Cloud Sync active — changes by Admin update on every phone automatically.</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="liveSyncTime" class="text-[11px] font-medium text-emerald-700"></span>
+        <button id="btnSyncRefreshNow" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 hover:bg-emerald-100 text-[11px] font-bold text-emerald-800 transition flex items-center gap-1">
+          <i data-lucide="refresh-cw" class="w-3 h-3"></i> Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- HANDS-FREE VOICE & SMART COMMAND BAR ("Hey Tracker") -->
+    <section class="bg-gradient-to-r from-stone-900 via-stone-800 to-amber-950 text-white rounded-2xl p-4 shadow-md border border-amber-500/30 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300">
+            <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+          </span>
+          <span class="text-xs sm:text-sm font-bold tracking-tight" data-i18n="voiceTitle">Hands-Free Voice / Smart Command ("Hey Tracker...")</span>
+        </div>
+        <span id="voiceStatusBadge" class="text-[11px] font-medium text-amber-200/90" data-i18n="voiceHint">Tap Mic & speak to auto-add & split</span>
+      </div>
+
+      <form id="voiceCommandForm" class="flex items-center gap-2">
+        <button id="btnVoiceMic" type="button" class="w-11 h-11 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 flex items-center justify-center shrink-0 transition shadow-sm" title="Tap to Speak">
+          <i id="micIcon" data-lucide="mic" class="w-5 h-5"></i>
+        </button>
+        <input id="voiceCmdInput" type="text" autocomplete="off"
+          placeholder='Say or type: "Hey Tracker add ₹1500 in gas & food/tea, split in all 5 members"'
+          class="flex-1 min-w-0 px-3.5 py-2.5 text-xs sm:text-sm bg-white/10 border border-white/20 rounded-xl text-white placeholder-stone-300/75 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white/15 transition" />
+        <button type="submit" class="px-3.5 sm:px-4 h-11 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs sm:text-sm transition shrink-0 flex items-center gap-1.5">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+          <span data-i18n="voiceAddBtn">Auto Add</span>
+        </button>
+      </form>
+
+      <!-- Live Parsed Preview -->
+      <div id="voiceParsedPreview" class="hidden mt-2.5 px-3 py-2 rounded-xl bg-white/10 border border-amber-400/30 text-xs text-amber-100 flex items-center justify-between gap-2 flex-wrap">
+        <span id="voiceParsedText" class="font-medium"></span>
+        <span class="text-[10px] uppercase tracking-wider font-bold text-emerald-300">Ready to Auto-Split ✓</span>
+      </div>
+
+      <!-- 1-Tap Voice Command Examples -->
+      <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
+        <span class="text-[10px] uppercase tracking-wider text-stone-400 font-semibold mr-0.5" data-i18n="trySaying">Try 1-tap:</span>
+        <button type="button" data-voice-sample="Hey Tracker add ₹1500 in gas and food/tea and split in all 5 members" class="voice-sample-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] text-amber-100 transition">
+          🎙️ "Add ₹1500 gas & food/tea, split all 5"
+        </button>
+        <button type="button" data-voice-sample="Hey Tracker add 600 toll" class="voice-sample-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] text-amber-100 transition">
+          🎙️ "Add 600 toll"
+        </button>
+        <button type="button" data-voice-sample="500 tea paid by Friend 2" class="voice-sample-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] text-amber-100 transition">
+          🎙️ "500 tea paid by Friend 2"
+        </button>
+        <button type="button" data-voice-sample="Friend 5 gave 2000 for hotel" class="voice-sample-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] text-emerald-200 transition">
+          🎙️ "Friend 5 gave 2000 hotel"
+        </button>
+      </div>
+    </section>
+
+    <!-- Pool Breakdown Bars -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+      <div class="bg-white rounded-2xl p-3.5 border border-sand-200 shadow-sm">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-semibold text-stone-700 flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span data-i18n="poolTravel">Gas, Driver & Toll Pool</span>
+          </span>
+          <span id="travelPoolMeta" class="font-semibold text-stone-600">₹0 / ₹0</span>
+        </div>
+        <div class="w-full h-2.5 bg-sand-100 rounded-full overflow-hidden">
+          <div id="travelPoolBar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex justify-between text-[11px] text-stone-500 mt-1.5">
+          <span id="travelPoolSpent">Spent: ₹0</span>
+          <span id="travelPoolLeft" class="font-semibold text-emerald-700">Left: ₹0</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-3.5 border border-sand-200 shadow-sm">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-semibold text-stone-700 flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+            <span data-i18n="poolHotel">Hotel & Stay Pool</span>
+          </span>
+          <span id="hotelPoolMeta" class="font-semibold text-stone-600">₹0 / ₹0</span>
+        </div>
+        <div class="w-full h-2.5 bg-sand-100 rounded-full overflow-hidden">
+          <div id="hotelPoolBar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex justify-between text-[11px] text-stone-500 mt-1.5">
+          <span id="hotelPoolSpent">Spent: ₹0</span>
+          <span id="hotelPoolLeft" class="font-semibold text-emerald-700">Left: ₹0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 bg-sand-100 p-1 rounded-xl border border-sand-200 mb-5 overflow-x-auto">
+      <button type="button" data-tab="overview" class="tab-btn active flex-1 min-w-[100px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+        <span data-i18n="tabAdd">Add & Split</span>
+      </button>
+      <button type="button" data-tab="friends" class="tab-btn flex-1 min-w-[115px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-stone-700 hover:bg-white/60 transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <i data-lucide="users" class="w-4 h-4"></i>
+        <span data-i18n="tabFriends">Friends & Settle</span>
+      </button>
+      <button type="button" data-tab="ledger" class="tab-btn flex-1 min-w-[105px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-stone-700 hover:bg-white/60 transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <i data-lucide="scroll-text" class="w-4 h-4"></i>
+        <span data-i18n="tabLedger">Passbook (<span id="ledgerCountBadge">0</span>)</span>
+      </button>
+      <button type="button" data-tab="analytics" class="tab-btn flex-1 min-w-[90px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-stone-700 hover:bg-white/60 transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <i data-lucide="pie-chart" class="w-4 h-4"></i>
+        <span data-i18n="tabCharts">Charts</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <div id="view-overview" class="tab-view grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Quick Add Expense & Deposit Switcher -->
+      <div class="lg:col-span-6 space-y-4">
+        <div class="bg-white rounded-2xl border border-sand-200 shadow-sm overflow-hidden">
+          <!-- Mode Switch -->
+          <div class="grid grid-cols-2 border-b border-sand-200 bg-sand-50">
+            <button id="modeExpenseBtn" type="button" class="py-3 text-sm font-bold text-rose-700 bg-white border-b-2 border-rose-600 flex items-center justify-center gap-1.5">
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              <span data-i18n="modeExpense">Add Expense (Out)</span>
+            </button>
+            <button id="modeDepositBtn" type="button" class="py-3 text-sm font-semibold text-stone-500 hover:text-stone-800 border-b-2 border-transparent flex items-center justify-center gap-1.5">
+              <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+              <span data-i18n="modeDeposit">Add Money (In)</span>
+            </button>
+          </div>
+
+          <!-- Expense Form -->
+          <form id="expenseForm" class="p-4 sm:p-5 space-y-4">
+            <div>
+              <label for="expAmount" class="block text-xs font-semibold text-stone-600 mb-1.5" data-i18n="lblAmount">How much did you spend? (₹)</label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-stone-400">₹</span>
+                <input id="expAmount" type="number" inputmode="decimal" min="1" step="any" required placeholder="600"
+                  class="w-full pl-10 pr-4 py-3 text-2xl font-extrabold text-stone-900 bg-sand-50 border border-sand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition" />
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" data-quick-amt="200" class="quick-amt-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-sand-100 hover:bg-sand-200 text-stone-700 transition">₹200</button>
+                <button type="button" data-quick-amt="500" class="quick-amt-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-sand-100 hover:bg-sand-200 text-stone-700 transition">₹500</button>
+                <button type="button" data-quick-amt="600" class="quick-amt-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-sand-100 hover:bg-sand-200 text-stone-700 transition">₹600</button>
+                <button type="button" data-quick-amt="1000" class="quick-amt-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-sand-100 hover:bg-sand-200 text-stone-700 transition">₹1,000</button>
+                <button type="button" data-quick-amt="2000" class="quick-amt-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-sand-100 hover:bg-sand-200 text-stone-700 transition">₹2,000</button>
+              </div>
+            </div>
+
+            <!-- Category Chips -->
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1.5" data-i18n="lblCategory">Expense Category</label>
+              <div id="categoryChips" class="grid grid-cols-3 gap-2">
+                <button type="button" data-cat="gas" data-pool="travel" class="cat-chip active px-2.5 py-2 rounded-xl border border-sand-200 text-xs flex items-center justify-center gap-1.5 transition">
+                  <span>⛽</span><span data-i18n="catGas">Gas / Fuel</span>
+                </button>
+                <button type="button" data-cat="toll" data-pool="travel" class="cat-chip px-2.5 py-2 rounded-xl border border-sand-200 text-xs flex items-center justify-center gap-1.5 transition">
+                  <span>🛣️</span><span data-i18n="catToll">Toll</span>
+                </button>
+                <button type="button" data-cat="driver" data-pool="travel" class="cat-chip px-2.5 py-2 rounded-xl border border-sand-200 text-xs flex items-center justify-center gap-1.5 transition">
+                  <span>🚗</span><span data-i18n="catDriver">Driver</span>
+                </button>
+                <button type="button" data-cat="hotel" data-pool="hotel" class="cat-chip px-2.5 py-2 rounded-xl border border-sand-200 text-xs flex items-center justify-center gap-1.5 transition">
+                  <span>🏨</span><span data-i18n="catHotel">Hotel</span>
+                </button>
+                <button type="button" data-cat="food" data-pool="travel" class="cat-chip px-2.5 py-2 rounded-xl border border-sand-200 text-xs flex items-center justify-center gap-1.5 transition">
+                  <span>🍽️</span><span data-i18n="catFood">Food / Tea</span>
+                </button>
+                <button type="button" data-cat="other" data-pool="travel" class="cat-chip px-2.5 py-2 rounded-xl border border-sand-200 text-xs flex items-center justify-center gap-1.5 transition">
+                  <span>📦</span><span data-i18n="catOther">Other</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Paid By + Pool -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="expPaidBy" class="block text-xs font-semibold text-stone-600 mb-1" data-i18n="lblPaidBy">Paid By</label>
+                <select id="expPaidBy" class="w-full px-3 py-2 text-xs sm:text-sm font-medium bg-sand-50 border border-sand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+              </div>
+              <div>
+                <label for="expPool" class="block text-xs font-semibold text-stone-600 mb-1" data-i18n="lblPool">Pool / Category Group</label>
+                <select id="expPool" class="w-full px-3 py-2 text-xs sm:text-sm bg-sand-50 border border-sand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+                  <option value="travel" data-i18n="optTravel">Gas, Driver & Toll Pool</option>
+                  <option value="hotel" data-i18n="optHotel">Hotel Pool</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Date & Note -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="expDateTime" class="block text-xs font-semibold text-stone-600 mb-1" data-i18n="lblDateTime">Date & Time</label>
+                <input id="expDateTime" type="datetime-local" class="w-full px-3 py-2 text-xs sm:text-sm bg-sand-50 border border-sand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="expNote" class="block text-xs font-semibold text-stone-600 mb-1" data-i18n="lblNote">Note (optional)</label>
+                <input id="expNote" type="text" placeholder="e.g. Morning toll, afternoon gas..." class="w-full px-3 py-2 text-xs sm:text-sm bg-sand-50 border border-sand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+
+            <!-- Split Among Friends -->
+            <div class="bg-sand-50 rounded-xl p-3 border border-sand-200">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-stone-700" data-i18n="lblSplitAmong">Split equally among:</span>
+                <button id="btnSelectAllSplit" type="button" class="text-[11px] font-semibold text-amber-700 hover:underline" data-i18n="selectAll">Select All</button>
+              </div>
+              <div id="splitCheckboxes" class="flex flex-wrap gap-1.5"></div>
+              <div id="splitPreview" class="mt-2.5 pt-2 border-t border-sand-200 text-xs font-semibold text-amber-800 flex items-center gap-1.5">
+                <i data-lucide="calculator" class="w-3.5 h-3.5 shrink-0"></i>
+                <span id="splitPreviewText">Enter amount — per-person split updates live</span>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span data-i18n="btnSaveExpense">Add Expense & Auto-Split</span>
+            </button>
+          </form>
+
+          <!-- Deposit Form (Hidden by default) -->
+          <form id="depositForm" class="hidden p-4 sm:p-5 space-y-4">
+            <div>
+              <label for="depFriend" class="block text-xs font-semibold text-stone-600 mb-1.5" data-i18n="lblWhoGave">Which friend gave money?</label>
+              <select id="depFriend" required class="w-full px-3.5 py-2.5 text-sm font-semibold bg-sand-50 border border-sand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+            </div>
+
+            <div>
+              <label for="depAmount" class="block text-xs font-semibold text-stone-600 mb-1.5" data-i18n="lblDepAmount">Amount Received (₹)</label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-stone-400">₹</span>
+                <input id="depAmount" type="number" inputmode="decimal" min="1" step="any" required placeholder="2000"
+                  class="w-full pl-10 pr-4 py-3 text-2xl font-extrabold text-emerald-700 bg-emerald-50/40 border border-emerald-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" data-dep-preset="2000" data-dep-pool="travel" class="dep-preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition" data-i18n="presetTravel">+₹2,000 (Gas/Toll)</button>
+                <button type="button" data-dep-preset="2000" data-dep-pool="hotel" class="dep-preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition" data-i18n="presetHotel">+₹2,000 (Hotel)</button>
+                <button type="button" data-dep-preset="4000" data-dep-pool="both" class="dep-preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition" data-i18n="presetBoth">+₹4,000 (Both Pools)</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="depPool" class="block text-xs font-semibold text-stone-600 mb-1" data-i18n="lblDepPool">Received for which pool?</label>
+                <select id="depPool" class="w-full px-3 py-2 text-xs sm:text-sm bg-sand-50 border border-sand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="travel" data-i18n="optTravel">Gas, Driver & Toll Pool</option>
+                  <option value="hotel" data-i18n="optHotel">Hotel Pool</option>
+                  <option value="both" data-i18n="optBoth">Both Pools (50/50)</option>
+                </select>
+              </div>
+              <div>
+                <label for="depDateTime" class="block text-xs font-semibold text-stone-600 mb-1" data-i18n="lblDateTime">Date & Time</label>
+                <input id="depDateTime" type="datetime-local" class="w-full px-3 py-2 text-xs sm:text-sm bg-sand-50 border border-sand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+
+            <div>
+              <label for="depNote" class="block text-xs font-semibold text-stone-600 mb-1" data-i18n="lblDepNote">Note (optional)</label>
+              <input id="depNote" type="text" placeholder="e.g. Received for travel pool" class="w-full px-3.5 py-2 text-sm bg-sand-50 border border-sand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="wallet" class="w-4 h-4"></i>
+              <span data-i18n="btnSaveDeposit">Record Deposit (+ Balance)</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right: Live Friend + / - Balances & Recent Activity -->
+      <div class="lg:col-span-6 space-y-4">
+        <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-stone-900" data-i18n="liveBalTitle">Live Friend Balances (+ / -)</h2>
+              <p class="text-xs text-stone-500" data-i18n="liveBalSub">Green = Plus (Credit left) • Red = Minus (Owes money)</p>
+            </div>
+            <button id="btnGoFriends" type="button" class="text-xs font-semibold text-amber-700 hover:underline flex items-center gap-1">
+              <span data-i18n="manageFriends">Settle / Edit</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="overviewFriendsList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm sm:text-base font-bold text-stone-900" data-i18n="recentTxTitle">Recent Activity (In & Out)</h2>
+            <button id="btnGoLedger" type="button" class="text-xs font-semibold text-amber-700 hover:underline flex items-center gap-1">
+              <span data-i18n="viewAll">View All</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="recentTxList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: FRIENDS MANAGEMENT & FINAL SETTLEMENT PLAN -->
+    <div id="view-friends" class="tab-view hidden space-y-5">
+      <!-- Final Settlement Plan Card -->
+      <div class="bg-white rounded-2xl border border-amber-300 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+              <i data-lucide="hand-coins" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-stone-900" data-i18n="settleTitle">Final Settlement Plan (Who Pays Whom)</h2>
+              <p class="text-xs text-stone-500" data-i18n="settleSub">Exact transfers to close the trip with zero confusion</p>
+            </div>
+          </div>
+          <button id="btnCopySettle" type="button" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span data-i18n="copySettleBtn">Copy Settlement</span>
+          </button>
+        </div>
+        <div id="settlementPlanBox" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Friends Cards -->
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-stone-900" data-i18n="friendsPageTitle">Friends & Detailed Breakdown</h2>
+            <p class="text-xs text-stone-500" data-i18n="friendsPageSub">Rename friends, add new members, or record deposits</p>
+          </div>
+          <form id="addFriendForm" class="flex items-center gap-2 w-full sm:w-auto">
+            <input id="newFriendName" type="text" required placeholder="New friend name..." class="flex-1 sm:w-48 px-3 py-2 text-sm bg-sand-50 border border-sand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span data-i18n="btnAddFriend">Add</span>
+            </button>
+          </form>
+        </div>
+        <div id="friendsDetailedGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: FULL CHRONOLOGICAL LEDGER -->
+    <div id="view-ledger" class="tab-view hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-stone-900" data-i18n="ledgerTitle">Full Transaction Passbook (In & Out)</h2>
+            <p class="text-xs text-stone-500" data-i18n="ledgerSub">Edit or delete any entry (Admin PIN required)</p>
+          </div>
+          <div id="ledgerFilters" class="flex flex-wrap gap-1.5">
+            <button type="button" data-filter="all" class="filter-pill active px-3 py-1.5 rounded-lg border border-sand-200 text-xs font-semibold transition" data-i18n="fltAll">All</button>
+            <button type="button" data-filter="expense" class="filter-pill px-3 py-1.5 rounded-lg border border-sand-200 text-xs font-semibold text-stone-700 transition" data-i18n="fltExpense">Expenses</button>
+            <button type="button" data-filter="deposit" class="filter-pill px-3 py-1.5 rounded-lg border border-sand-200 text-xs font-semibold text-stone-700 transition" data-i18n="fltDeposit">Deposits</button>
+            <button type="button" data-filter="travel" class="filter-pill px-3 py-1.5 rounded-lg border border-sand-200 text-xs font-semibold text-stone-700 transition" data-i18n="fltTravel">Travel</button>
+            <button type="button" data-filter="hotel" class="filter-pill px-3 py-1.5 rounded-lg border border-sand-200 text-xs font-semibold text-stone-700 transition" data-i18n="fltHotel">Hotel</button>
+          </div>
+        </div>
+        <div id="fullLedgerList" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: ANALYTICS & CHARTS -->
+    <div id="view-analytics" class="tab-view hidden grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-4 sm:p-5">
+        <h2 class="text-sm sm:text-base font-bold text-stone-900 mb-1" data-i18n="chartCatTitle">Spending by Category</h2>
+        <p class="text-xs text-stone-500 mb-4" data-i18n="chartCatSub">Breakdown across gas, toll, driver, hotel & food</p>
+        <div class="relative h-64">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-4 sm:p-5">
+        <h2 class="text-sm sm:text-base font-bold text-stone-900 mb-1" data-i18n="chartBalTitle">Net Balance by Friend (+ / -)</h2>
+        <p class="text-xs text-stone-500 mb-4" data-i18n="chartBalSub">Who is in plus vs minus right now</p>
+        <div class="relative h-64">
+          <canvas id="balanceChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal: Admin PIN Unlock (1221) -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-stone-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl border border-sand-200 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-bold text-stone-900" data-i18n="pinTitle">Admin Permission Required</h3>
+      <p class="text-xs text-stone-500 mt-1 mb-4" data-i18n="pinSub">Enter Admin PIN to add, edit, or change trip records.</p>
+      <form id="pinForm" class="space-y-3">
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" required placeholder="••••"
+          class="w-full text-center tracking-[0.5em] text-2xl font-extrabold py-2.5 px-4 bg-sand-50 border border-sand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <div id="pinErrorMsg" class="hidden text-xs font-semibold text-rose-600">Wrong PIN. Try again.</div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" id="cancelPinBtn" class="py-2.5 rounded-xl text-xs font-semibold text-stone-600 hover:bg-sand-100 border border-sand-200 transition" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="py-2.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition">🔓 Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Transaction (Expense or Deposit) -->
+  <div id="editTxModal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-sand-200 my-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="editTxModalTitle" class="text-base font-bold text-stone-900">Edit Transaction</h3>
+        <button id="closeEditTxModal" type="button" class="p-1 rounded-lg hover:bg-sand-100 text-stone-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="editTxForm" class="space-y-3">
+        <input id="editTxId" type="hidden" />
+        <input id="editTxType" type="hidden" />
+
+        <div>
+          <label for="editTxAmount" class="block text-xs font-semibold text-stone-600 mb-1">Amount (₹)</label>
+          <input id="editTxAmount" type="number" step="any" min="1" required class="w-full px-3 py-2 text-sm font-bold bg-sand-50 border border-sand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <div id="editDepositFields" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="editDepFriend" class="block text-xs font-semibold text-stone-600 mb-1">Friend</label>
+              <select id="editDepFriend" class="w-full px-3 py-2 text-sm bg-sand-50 border border-sand-200 rounded-xl"></select>
+            </div>
+            <div>
+              <label for="editDepPool" class="block text-xs font-semibold text-stone-600 mb-1">Pool</label>
+              <select id="editDepPool" class="w-full px-3 py-2 text-sm bg-sand-50 border border-sand-200 rounded-xl">
+                <option value="travel">Gas, Driver & Toll</option>
+                <option value="hotel">Hotel Pool</option>
+                <option value="both">Both Pools (50/50)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="editExpenseFields" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="editExpCat" class="block text-xs font-semibold text-stone-600 mb-1">Category</label>
+              <select id="editExpCat" class="w-full px-3 py-2 text-sm bg-sand-50 border border-sand-200 rounded-xl">
+                <option value="gas">⛽ Gas / Fuel</option>
+                <option value="toll">🛣️ Toll</option>
+                <option value="driver">🚗 Driver</option>
+                <option value="hotel">🏨 Hotel</option>
+                <option value="food">🍽️ Food / Tea</option>
+                <option value="other">📦 Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="editExpPool" class="block text-xs font-semibold text-stone-600 mb-1">Pool</label>
+              <select id="editExpPool" class="w-full px-3 py-2 text-sm bg-sand-50 border border-sand-200 rounded-xl">
+                <option value="travel">Gas, Driver & Toll</option>
+                <option value="hotel">Hotel Pool</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="editExpPaidBy" class="block text-xs font-semibold text-stone-600 mb-1">Paid By</label>
+            <select id="editExpPaidBy" class="w-full px-3 py-2 text-sm bg-sand-50 border border-sand-200 rounded-xl"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Split Equally Among</label>
+            <div id="editExpSplitBox" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editTxDateTime" class="block text-xs font-semibold text-stone-600 mb-1">Date & Time</label>
+            <input id="editTxDateTime" type="datetime-local" class="w-full px-3 py-2 text-xs bg-sand-50 border border-sand-200 rounded-xl" />
+          </div>
+          <div>
+            <label for="editTxNote" class="block text-xs font-semibold text-stone-600 mb-1">Note</label>
+            <input id="editTxNote" type="text" class="w-full px-3 py-2 text-sm bg-sand-50 border border-sand-200 rounded-xl" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelEditTxBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-sand-100 transition" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition" data-i18n="save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Friend Name -->
+  <div id="editFriendModal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-sand-200">
+      <h3 class="text-base font-bold text-stone-900 mb-3" data-i18n="editNameTitle">Rename Friend</h3>
+      <form id="editFriendForm" class="space-y-3">
+        <input id="editFriendId" type="hidden" />
+        <input id="editFriendInput" type="text" required class="w-full px-3.5 py-2.5 text-sm bg-sand-50 border border-sand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="cancelEditFriend" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-sand-100 transition" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition" data-i18n="save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Backup & Export -->
+  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-sand-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-stone-900" data-i18n="backupTitle">Backup, Export & Restore</h3>
+        <button id="closeBackupModal" type="button" class="p-1 rounded-lg hover:bg-sand-100 text-stone-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-stone-500 mb-4" data-i18n="backupSub">Save your trip ledger safely, export to Excel, or transfer to another phone:</p>
+      <div class="space-y-2.5">
+        <button id="btnExportJson" type="button" class="w-full text-left p-3 rounded-xl border border-sand-200 hover:border-amber-500 hover:bg-amber-50/50 transition flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-stone-900">Download Full Backup (.json)</div>
+            <div class="text-xs text-stone-500 mt-0.5">Save all friends, pools & passbook entries to restore anytime</div>
+          </div>
+          <i data-lucide="download" class="w-4 h-4 text-amber-700 shrink-0"></i>
+        </button>
+        <button id="btnExportCsv" type="button" class="w-full text-left p-3 rounded-xl border border-sand-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-stone-900">Export Passbook to Excel (.csv)</div>
+            <div class="text-xs text-stone-500 mt-0.5">Open in Excel or Google Sheets with full date & split details</div>
+          </div>
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+        </button>
+        <label class="block w-full text-left p-3 rounded-xl border border-indigo-200 hover:border-indigo-500 hover:bg-indigo-50/50 transition cursor-pointer">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold text-stone-900">Restore from Backup (.json) — Admin PIN</div>
+              <div class="text-xs text-stone-500 mt-0.5">Load a previously saved trip backup file</div>
+            </div>
+            <i data-lucide="upload" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+          </div>
+          <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Delete Transaction / Friend -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-sand-200">
+      <h3 id="confirmTitle" class="text-base font-bold text-stone-900 mb-1.5">Confirm</h3>
+      <p id="confirmMessage" class="text-xs sm:text-sm text-stone-600 mb-4"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancelConfirmBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-sand-100 transition" data-i18n="cancel">Cancel</button>
+        <button type="button" id="okConfirmBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition" data-i18n="delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Reset / Presets -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-sand-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-stone-900" data-i18n="resetTitle">Reset / Setup Trip Data</h3>
+        <button id="closeResetModal" type="button" class="p-1 rounded-lg hover:bg-sand-100 text-stone-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-stone-500 mb-4" data-i18n="resetSub">Choose how you want to start your trip ledger:</p>
+      <div class="space-y-2.5">
+        <button id="btnReset4000" type="button" class="w-full text-left p-3 rounded-xl border border-sand-200 hover:border-amber-500 hover:bg-amber-50/50 transition">
+          <div class="text-sm font-bold text-stone-900" data-i18n="reset4000Title">5 Friends × ₹4,000 Pool (Fresh Trip)</div>
+          <div class="text-xs text-stone-500 mt-0.5" data-i18n="reset4000Sub">₹2,000 Travel + ₹2,000 Hotel collected from each, ₹0 spent</div>
+        </button>
+        <button id="btnResetDemo" type="button" class="w-full text-left p-3 rounded-xl border border-sand-200 hover:border-amber-500 hover:bg-amber-50/50 transition">
+          <div class="text-sm font-bold text-stone-900" data-i18n="resetDemoTitle">Load Example Data (Demo)</div>
+          <div class="text-xs text-stone-500 mt-0.5" data-i18n="resetDemoSub">4 paid, 1 unpaid (minus), tolls & gas + 1 friend own-pocket expense</div>
+        </button>
+        <button id="btnResetBlank" type="button" class="w-full text-left p-3 rounded-xl border border-rose-200 hover:border-rose-500 hover:bg-rose-50/50 transition">
+          <div class="text-sm font-bold text-rose-700" data-i18n="resetBlankTitle">Start Completely Blank (₹0)</div>
+          <div class="text-xs text-stone-500 mt-0.5" data-i18n="resetBlankSub">5 friends with ₹0 deposits and ₹0 expenses</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Live Cloud Sync (Firebase Realtime Database) -->
+  <div id="cloudSyncModal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl border border-sand-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-stone-900">Live Cloud Sync (Firebase)</h3>
+            <p class="text-[11px] text-stone-500">Auto-update every friend's phone in 1–3 seconds</p>
+          </div>
+        </div>
+        <button id="closeCloudSyncModal" type="button" class="p-1 rounded-lg hover:bg-sand-100 text-stone-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Status Pill -->
+      <div id="cloudStatusBox" class="rounded-xl border border-sand-200 bg-sand-50 p-3 mb-4 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="cloudModalDot" class="w-2.5 h-2.5 rounded-full bg-stone-400 shrink-0"></span>
+          <span id="cloudStatusText" class="text-xs font-semibold text-stone-700">Not connected — saving on this phone only</span>
+        </div>
+        <span id="cloudModalLastTime" class="text-[11px] text-stone-500 shrink-0"></span>
+      </div>
+
+      <!-- URL Input Form -->
+      <form id="cloudSyncForm" class="space-y-3">
+        <div>
+          <label for="cloudUrlInput" class="block text-xs font-bold text-stone-700 mb-1">Firebase Realtime Database URL</label>
+          <input id="cloudUrlInput" type="url" placeholder="https://jaisalmer-trip-default-rtdb.firebaseio.com"
+            class="w-full px-3 py-2.5 rounded-xl border border-sand-300 bg-sand-50 text-xs sm:text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <p class="text-[11px] text-stone-500 mt-1">Admin PIN (1221) required to connect or change database URL.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+            <i data-lucide="plug-zap" class="w-3.5 h-3.5"></i> Save & Connect
+          </button>
+          <button id="btnCloudPushNow" type="button" class="px-3.5 py-2 rounded-xl bg-sand-100 hover:bg-sand-200 text-stone-800 text-xs font-bold transition flex items-center gap-1.5">
+            <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i> Push Local Data
+          </button>
+          <button id="btnCloudDisconnect" type="button" class="px-3.5 py-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-700 text-xs font-bold transition">
+            Disconnect
+          </button>
+        </div>
+      </form>
+
+      <!-- Share Live Link Section -->
+      <div id="cloudShareSection" class="hidden mt-4 pt-4 border-t border-sand-200 space-y-2">
+        <div class="text-xs font-bold text-stone-900">Share Live Link with Friends</div>
+        <p class="text-[11px] text-stone-500">When friends open this link, their phone automatically connects to live sync — zero setup needed.</p>
+        <div class="flex gap-2">
+          <input id="cloudShareLinkInput" type="text" readonly
+            class="flex-1 px-2.5 py-2 rounded-xl border border-sand-200 bg-sand-50 text-[11px] text-stone-700 select-all" />
+          <button id="btnCopyLiveLink" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0">
+            Copy Link
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Setup Guide -->
+      <details class="mt-4 pt-3 border-t border-sand-200 text-xs text-stone-600">
+        <summary class="font-bold text-stone-800 cursor-pointer hover:text-amber-700">How to get a free Firebase URL (2 min)</summary>
+        <ol class="list-decimal list-inside space-y-1 mt-2 text-[11px] leading-relaxed">
+          <li>Open <a href="https://console.firebase.google.com/" target="_blank" rel="noopener" class="text-amber-700 underline font-semibold">console.firebase.google.com</a> &amp; click <b>Create a project</b>.</li>
+          <li>Name it <code>jaisalmer-trip</code> → Continue → Create.</li>
+          <li>Left menu: <b>Build → Realtime Database → Create Database</b>.</li>
+          <li>Choose <b>Start in test mode</b> → <b>Enable</b>.</li>
+          <li>Copy the <code>https://...firebaseio.com</code> (or <code>.firebasedatabase.app</code>) URL shown at the top &amp; paste it above.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+
+  <!-- Toast with Optional Undo -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-amber-500/30 flex items-center gap-2.5 max-w-[92vw]">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastMsg"></span>
+    <button id="btnToastUndo" type="button" class="hidden ml-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-extrabold transition">Undo</button>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'jaisalmer_trip_hisab_v4_admin';
+      const THEME_KEY = 'jaisalmer_trip_theme_v4';
+      const SYNC_URL_KEY = 'jaisalmer_trip_sync_url_v1';
+      // Optional: paste your Firebase Realtime Database URL below before building APK
+      // so every installed phone auto-connects without needing a ?sync= link.
+      const DEFAULT_FIREBASE_URL = 'https://jaisalmer-trip-hisab-default-rtdb.firebaseio.com';
+      const ADMIN_PIN = '1221';
+
+      let cloudSyncUrl = '';
+      let cloudPollTimer = null;
+      let isApplyingRemote = false;
+      let isCloudPushing = false;
+      let cloudLastSyncedAt = 0;
+
+      const I18N = {
+        en: {
+          appTitle: 'Jaisalmer Trip Hisab',
+          appSubtitle: 'View freely • Admin PIN required to edit',
+          demoBtn: 'Demo',
+          shareBtn: 'Copy Report',
+          backupBtn: 'Backup',
+          viewOnlyMsg: 'View-Only Mode active — friends can check all balances & passbook safely. Unlock with Admin PIN to make changes.',
+          pinTitle: 'Admin Permission Required',
+          pinSub: 'Enter Admin PIN to add, edit, or change trip records.',
+          voiceTitle: 'Hands-Free Voice / Smart Command ("Hey Tracker...")',
+          voiceHint: 'Tap Mic & speak to auto-add & split',
+          voiceAddBtn: 'Auto Add',
+          trySaying: 'Try 1-tap:',
+          kpiCollected: 'Total Collected',
+          kpiSpent: 'Total Spent',
+          kpiCash: 'Pool Balance Left',
+          kpiCashSub: 'Available with Admin',
+          kpiPerPerson: 'Avg / Person',
+          poolTravel: 'Gas, Driver & Toll Pool',
+          poolHotel: 'Hotel & Stay Pool',
+          tabAdd: 'Add & Split',
+          tabFriends: 'Friends & Settle',
+          tabLedger: 'Passbook',
+          tabCharts: 'Charts',
+          modeExpense: 'Add Expense (Out)',
+          modeDeposit: 'Add Money (In)',
+          lblAmount: 'How much did you spend? (₹)',
+          lblCategory: 'Expense Category',
+          catGas: 'Gas / Fuel',
+          catToll: 'Toll',
+          catDriver: 'Driver',
+          catHotel: 'Hotel',
+          catFood: 'Food / Tea',
+          catOther: 'Other',
+          lblPaidBy: 'Paid By',
+          lblPool: 'Pool / Category Group',
+          optTravel: 'Gas, Driver & Toll Pool',
+          optHotel: 'Hotel Pool',
+          optBoth: 'Both Pools (50/50)',
+          lblDateTime: 'Date & Time',
+          lblNote: 'Note (optional)',
+          lblSplitAmong: 'Split equally among:',
+          selectAll: 'Select All',
+          btnSaveExpense: 'Add Expense & Auto-Split',
+          lblWhoGave: 'Which friend gave money?',
+          lblDepAmount: 'Amount Received (₹)',
+          presetTravel: '+₹2,000 (Gas/Toll)',
+          presetHotel: '+₹2,000 (Hotel)',
+          presetBoth: '+₹4,000 (Both Pools)',
+          lblDepPool: 'Received for which pool?',
+          lblDepNote: 'Note (optional)',
+          btnSaveDeposit: 'Record Deposit (+ Balance)',
+          liveBalTitle: 'Live Friend Balances (+ / -)',
+          liveBalSub: 'Green = Plus (Credit left) • Red = Minus (Owes money)',
+          manageFriends: 'Settle / Edit',
+          recentTxTitle: 'Recent Activity (In & Out)',
+          viewAll: 'View All',
+          settleTitle: 'Final Settlement Plan (Who Pays Whom)',
+          settleSub: 'Exact transfers to close the trip with zero confusion',
+          copySettleBtn: 'Copy Settlement',
+          friendsPageTitle: 'Friends & Detailed Breakdown',
+          friendsPageSub: 'Rename friends, add new members, or record deposits',
+          btnAddFriend: 'Add',
+          ledgerTitle: 'Full Transaction Passbook (In & Out)',
+          ledgerSub: 'Edit or delete any entry (Admin PIN required)',
+          fltAll: 'All',
+          fltExpense: 'Expenses',
+          fltDeposit: 'Deposits',
+          fltTravel: 'Travel',
+          fltHotel: 'Hotel',
+          chartCatTitle: 'Spending by Category',
+          chartCatSub: 'Breakdown across gas, toll, driver, hotel & food',
+          chartBalTitle: 'Net Balance by Friend (+ / -)',
+          chartBalSub: 'Who is in plus vs minus right now',
+          editNameTitle: 'Rename Friend',
+          backupTitle: 'Backup, Export & Restore',
+          backupSub: 'Save your trip ledger safely, export to Excel, or transfer to another phone:',
+          cancel: 'Cancel',
+          save: 'Save',
+          delete: 'Delete',
+          resetTitle: 'Reset / Setup Trip Data',
+          resetSub: 'Choose how you want to start your trip ledger:',
+          reset4000Title: '5 Friends × ₹4,000 Pool (Fresh Trip)',
+          reset4000Sub: '₹2,000 Travel + ₹2,000 Hotel collected from each, ₹0 spent',
+          resetDemoTitle: 'Load Example Data (Demo)',
+          resetDemoSub: '4 paid, 1 unpaid (minus), tolls & gas + 1 friend own-pocket expense',
+          resetBlankTitle: 'Start Completely Blank (₹0)',
+          resetBlankSub: '5 friends with ₹0 deposits and ₹0 expenses',
+          plusStatus: 'In Plus (Refund)',
+          minusStatus: 'In Minus (Owes)',
+          evenStatus: 'Settled',
+          givenLbl: 'Pool + Pocket',
+          givenBreakLbl: 'Deposits + Own Pocket',
+          shareLbl: 'Expense Share',
+          quickDeposit: '+ Add Money',
+          noTx: 'No transactions yet. Unlock Admin to add an expense or deposit.',
+          spentLbl: 'Spent',
+          leftLbl: 'Left',
+          morning: 'Morning',
+          afternoon: 'Afternoon',
+          evening: 'Evening',
+          night: 'Night',
+          commonPoolOpt: 'Common Pool (With Me)',
+        },
+        hi: {
+          appTitle: 'जैसलमेर ट्रिप हिसाब',
+          appSubtitle: 'सभी देख सकते हैं • बदलाव के लिए Admin PIN ज़रूरी',
+          demoBtn: 'उदाहरण',
+          shareBtn: 'रिपोर्ट कॉपी',
+          backupBtn: 'बैकअप',
+          viewOnlyMsg: 'View-Only मोड चालू है — दोस्त पूरा हिसाब देख सकते हैं, लेकिन बदलाव सिर्फ Admin PIN से होगा।',
+          pinTitle: 'Admin परमिशन ज़रूरी है',
+          pinSub: 'कोई भी खर्च, जमा या बदलाव करने के लिए Admin PIN डालें।',
+          voiceTitle: 'बोलकर खर्च जोड़ें — "Hey Tracker..." (Voice)',
+          voiceHint: 'माइक दबाकर बोलें और तुरंत स्प्लिट करें',
+          voiceAddBtn: 'ऑटो जोड़ें',
+          trySaying: '1-टैप टेस्ट:',
+          kpiCollected: 'कुल जमा (आए)',
+          kpiSpent: 'कुल खर्च (गए)',
+          kpiCash: 'पूल बैलेंस बचा',
+          kpiCashSub: 'Admin के पास बचा हुआ',
+          kpiPerPerson: 'प्रति व्यक्ति खर्च',
+          poolTravel: 'गैस, ड्राइवर & टोल पूल',
+          poolHotel: 'होटल & स्टे पूल',
+          tabAdd: 'खर्च & हिसाब',
+          tabFriends: 'दोस्त & सेटलमेंट',
+          tabLedger: 'पासबुक',
+          tabCharts: 'चार्ट',
+          modeExpense: 'खर्च लिखें (गए)',
+          modeDeposit: 'पैसे जमा करें (आए)',
+          lblAmount: 'कितना खर्च हुआ? (₹)',
+          lblCategory: 'किस चीज़ का खर्च?',
+          catGas: 'गैस / पेट्रोल',
+          catToll: 'टोल',
+          catDriver: 'ड्राइवर',
+          catHotel: 'होटल',
+          catFood: 'खाना / चाय',
+          catOther: 'अन्य',
+          lblPaidBy: 'किसने पे किया?',
+          lblPool: 'पूल चुनें',
+          optTravel: 'गैस, ड्राइवर & टोल पूल',
+          optHotel: 'होटल पूल',
+          optBoth: 'दोनों पूल (आधा-आधा)',
+          lblDateTime: 'तारीख और समय',
+          lblNote: 'नोट (वैकल्पिक)',
+          lblSplitAmong: 'किन दोस्तों में स्प्लिट होगा?',
+          selectAll: 'सभी चुनें',
+          btnSaveExpense: 'खर्च जोड़ें और सबमें स्प्लिट करें',
+          lblWhoGave: 'किस दोस्त ने पैसे दिए?',
+          lblDepAmount: 'कितने रुपए दिए? (₹)',
+          presetTravel: '+₹2,000 (गैस/टोल)',
+          presetHotel: '+₹2,000 (होटल)',
+          presetBoth: '+₹4,000 (दोनों पूल)',
+          lblDepPool: 'किसके लिए दिए?',
+          lblDepNote: 'नोट (वैकल्पिक)',
+          btnSaveDeposit: 'पैसे जमा करें (+ बैलेंस अपडेट)',
+          liveBalTitle: 'हर दोस्त का लाइव हिसाब (+ / -)',
+          liveBalSub: 'हरा = प्लस में (वापस मिलेंगे) • लाल = माइनस में (देने बाकी)',
+          manageFriends: 'सेटल / एडिट',
+          recentTxTitle: 'ताज़ा लेन-देन (कब आए / कब गए)',
+          viewAll: 'पूरा देखें',
+          settleTitle: 'फाइनल सेटलमेंट (कौन किसको कितना देगा)',
+          settleSub: 'ट्रिप खत्म होने पर हिसाब क्लियर करने के सटीक ट्रांसफर',
+          copySettleBtn: 'सेटलमेंट कॉपी',
+          friendsPageTitle: 'दोस्त और उनका पूरा हिसाब',
+          friendsPageSub: 'नाम बदलें, नए दोस्त जोड़ें, या किसी के पैसे जमा करें',
+          btnAddFriend: 'जोड़ें',
+          ledgerTitle: 'पूरा लेन-देन पासबुक (कब आए / कब गए)',
+          ledgerSub: 'एडिट या डिलीट करने के लिए Admin PIN ज़रूरी है',
+          fltAll: 'सभी',
+          fltExpense: 'खर्च',
+          fltDeposit: 'जमा',
+          fltTravel: 'ट्रैवल',
+          fltHotel: 'होटल',
+          chartCatTitle: 'कैटेगरी के हिसाब से खर्च',
+          chartCatSub: 'गैस, टोल, ड्राइवर, होटल और खाने पर कितना गया',
+          chartBalTitle: 'दोस्तों का नेट बैलेंस (+ / -)',
+          chartBalSub: 'किसका कितना प्लस या माइनस चल रहा है',
+          editNameTitle: 'दोस्त का नाम बदलें',
+          backupTitle: 'बैकअप, एक्सपोर्ट और रिस्टोर',
+          backupSub: 'अपना पूरा ट्रिप डेटा सुरक्षित रखें या दूसरे फोन में ट्रांसफर करें:',
+          cancel: 'रद्द करें',
+          save: 'सेव करें',
+          delete: 'हटाएं',
+          resetTitle: 'ट्रिप डेटा रीसेट / सेटअप',
+          resetSub: 'चुनें कि आप नया हिसाब कैसे शुरू करना चाहते हैं:',
+          reset4000Title: '5 दोस्त × ₹4,000 पूल (नया ट्रिप)',
+          reset4000Sub: 'सबके ₹2,000 ट्रैवल + ₹2,000 होटल जमा, ₹0 खर्च',
+          resetDemoTitle: 'उदाहरण डेटा लोड करें (Demo)',
+          resetDemoSub: '4 जमा, 1 बाकी (माइनस), टोल-गैस + 1 दोस्त का अपनी जेब से खर्च',
+          resetBlankTitle: 'बिल्कुल खाली शुरुआत (₹0 से)',
+          resetBlankSub: '5 दोस्त रहेंगे लेकिन कोई जमा या खर्च नहीं',
+          plusStatus: 'प्लस में (वापस)',
+          minusStatus: 'माइनस में (देने बाकी)',
+          evenStatus: 'हिसाब बराबर',
+          givenLbl: 'जमा + जेब से',
+          givenBreakLbl: 'जमा + अपनी जेब से',
+          shareLbl: 'खर्च हिस्सा',
+          quickDeposit: '+ पैसे जमा',
+          noTx: 'अभी कोई लेन-देन नहीं है। खर्च जोड़ने के लिए Admin अनलॉक करें।',
+          spentLbl: 'खर्च',
+          leftLbl: 'बचा',
+          morning: 'सुबह',
+          afternoon: 'दोपहर',
+          evening: 'शाम',
+          night: 'रात',
+          commonPoolOpt: 'कॉमन पूल (मेरे पास)',
+        },
+      };
+
+      const CAT_META = {
+        gas: { emoji: '⛽', hi: 'गैस / पेट्रोल', en: 'Gas / Fuel', color: '#F59E0B' },
+        toll: { emoji: '🛣️', hi: 'टोल', en: 'Toll', color: '#EA580C' },
+        driver: { emoji: '🚗', hi: 'ड्राइवर', en: 'Driver', color: '#0284C7' },
+        hotel: { emoji: '🏨', hi: 'होटल', en: 'Hotel', color: '#6366F1' },
+        food: { emoji: '🍽️', hi: 'खाना / चाय', en: 'Food / Tea', color: '#10B981' },
+        other: { emoji: '📦', hi: 'अन्य', en: 'Other', color: '#78716C' },
+      };
+
+      function toLocalISOString(date) {
+        const pad = (n) => String(n).padStart(2, '0');
+        return (
+          date.getFullYear() +
+          '-' +
+          pad(date.getMonth() + 1) +
+          '-' +
+          pad(date.getDate()) +
+          'T' +
+          pad(date.getHours()) +
+          ':' +
+          pad(date.getMinutes())
+        );
+      }
+
+      function createFresh4000State() {
+        const now = new Date();
+        const t1 = toLocalISOString(now);
+        const friends = [
+          { id: 'f1', name: 'Me (You)' },
+          { id: 'f2', name: 'Friend 2' },
+          { id: 'f3', name: 'Friend 3' },
+          { id: 'f4', name: 'Friend 4' },
+          { id: 'f5', name: 'Friend 5' },
+        ];
+        const transactions = [];
+        friends.forEach((f, idx) => {
+          transactions.push({
+            id: 'init_t_' + idx,
+            type: 'deposit',
+            friendId: f.id,
+            amount: 2000,
+            pool: 'travel',
+            note: 'Gas, Driver & Toll Pool',
+            datetime: t1,
+          });
+          transactions.push({
+            id: 'init_h_' + idx,
+            type: 'deposit',
+            friendId: f.id,
+            amount: 2000,
+            pool: 'hotel',
+            note: 'Hotel Pool',
+            datetime: t1,
+          });
+        });
+        return { lang: 'en', friends, transactions };
+      }
+
+      function createDemoState() {
+        const today = new Date();
+        const makeTime = (h, m) => {
+          const d = new Date(today.getFullYear(), today.getMonth(), today.getDate(), h, m);
+          return toLocalISOString(d);
+        };
+        const friends = [
+          { id: 'f1', name: 'Me (You)' },
+          { id: 'f2', name: 'Friend 2' },
+          { id: 'f3', name: 'Friend 3' },
+          { id: 'f4', name: 'Friend 4' },
+          { id: 'f5', name: 'Friend 5 (Unpaid)' },
+        ];
+        const transactions = [
+          { id: 'd1', type: 'deposit', friendId: 'f1', amount: 2000, pool: 'travel', note: 'Gas/Toll Pool', datetime: makeTime(7, 0) },
+          { id: 'd2', type: 'deposit', friendId: 'f1', amount: 2000, pool: 'hotel', note: 'Hotel Pool', datetime: makeTime(7, 1) },
+          { id: 'd3', type: 'deposit', friendId: 'f2', amount: 2000, pool: 'travel', note: 'Gas/Toll Pool', datetime: makeTime(7, 5) },
+          { id: 'd4', type: 'deposit', friendId: 'f2', amount: 2000, pool: 'hotel', note: 'Hotel Pool', datetime: makeTime(7, 6) },
+          { id: 'd5', type: 'deposit', friendId: 'f3', amount: 2000, pool: 'travel', note: 'Gas/Toll Pool', datetime: makeTime(7, 10) },
+          { id: 'd6', type: 'deposit', friendId: 'f3', amount: 2000, pool: 'hotel', note: 'Hotel Pool', datetime: makeTime(7, 11) },
+          { id: 'd7', type: 'deposit', friendId: 'f4', amount: 2000, pool: 'travel', note: 'Gas/Toll Pool', datetime: makeTime(7, 15) },
+          { id: 'd8', type: 'deposit', friendId: 'f4', amount: 2000, pool: 'hotel', note: 'Hotel Pool', datetime: makeTime(7, 16) },
+          {
+            id: 'e1',
+            type: 'expense',
+            amount: 600,
+            category: 'toll',
+            pool: 'travel',
+            paidBy: 'pool',
+            note: 'Morning highway toll',
+            datetime: makeTime(8, 30),
+            splitAmong: ['f1', 'f2', 'f3', 'f4', 'f5'],
+          },
+          {
+            id: 'e2',
+            type: 'expense',
+            amount: 600,
+            category: 'gas',
+            pool: 'travel',
+            paidBy: 'pool',
+            note: 'Afternoon gas refill',
+            datetime: makeTime(13, 15),
+            splitAmong: ['f1', 'f2', 'f3', 'f4', 'f5'],
+          },
+          {
+            id: 'e3',
+            type: 'expense',
+            amount: 500,
+            category: 'food',
+            pool: 'travel',
+            paidBy: 'f2',
+            note: 'Highway dhaba tea & snacks (Friend 2 paid)',
+            datetime: makeTime(16, 40),
+            splitAmong: ['f1', 'f2', 'f3', 'f4', 'f5'],
+          },
+          {
+            id: 'e4',
+            type: 'expense',
+            amount: 600,
+            category: 'gas',
+            pool: 'travel',
+            paidBy: 'pool',
+            note: 'Evening gas refill',
+            datetime: makeTime(18, 20),
+            splitAmong: ['f1', 'f2', 'f3', 'f4', 'f5'],
+          },
+        ];
+        return { lang: state ? state.lang : 'en', friends, transactions };
+      }
+
+      function createBlankState() {
+        return {
+          lang: state ? state.lang : 'en',
+          friends: [
+            { id: 'f1', name: 'Me (You)' },
+            { id: 'f2', name: 'Friend 2' },
+            { id: 'f3', name: 'Friend 3' },
+            { id: 'f4', name: 'Friend 4' },
+            { id: 'f5', name: 'Friend 5' },
+          ],
+          transactions: [],
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.friends) && Array.isArray(parsed.transactions)) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return createFresh4000State();
+      }
+
+      function describeLatestChange() {
+        if (state.transactions && state.transactions.length > 0) {
+          const t = state.transactions[0];
+          const amt = Number(t.amount || 0).toLocaleString('en-IN');
+          const prefix = t.type === 'deposit' ? '+₹' : '₹';
+          const lbl = t.type === 'deposit' ? 'Deposit' : (t.note || t.category || 'Expense');
+          return `Latest: ${lbl} (${prefix}${amt})`;
+        }
+        return 'Updated by Admin';
+      }
+
+      function saveState(skipCloudPush) {
+        if (!skipCloudPush && !isApplyingRemote && isAdminUnlocked && cloudSyncUrl) {
+          state.updatedAt = Date.now();
+          state.lastChangeText = describeLatestChange();
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        if (!skipCloudPush && !isApplyingRemote && isAdminUnlocked && cloudSyncUrl) {
+          pushStateToCloud(false);
+        }
+      }
+
+      function loadTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'dark' || saved === 'light') return saved;
+        } catch (e) {}
+        return 'dark'; // Default to classy Night Mode so user immediately sees it!
+      }
+
+      function saveTheme(mode) {
+        try {
+          localStorage.setItem(THEME_KEY, mode);
+        } catch (e) {}
+      }
+
+      let state = loadState();
+      let currentTheme = loadTheme();
+      let isAdminUnlocked = false; // Always View-Only on page open!
+      let pendingAdminAction = null;
+
+      let activeTab = 'overview';
+      let activeCategory = 'gas';
+      let activeLedgerFilter = 'all';
+      let selectedSplitIds = new Set(state.friends.map((f) => f.id));
+      let editExpSplitIds = new Set();
+      let pendingConfirmAction = null;
+      let lastAddedTxId = null;
+      let categoryChartInstance = null;
+      let balanceChartInstance = null;
+      let speechRecognition = null;
+      let isListening = false;
+
+      function applyTheme() {
+        const html = document.documentElement;
+        const icon = document.getElementById('themeIcon');
+        if (currentTheme === 'dark') {
+          html.classList.add('dark');
+          if (icon) icon.setAttribute('data-lucide', 'sun');
+        } else {
+          html.classList.remove('dark');
+          if (icon) icon.setAttribute('data-lucide', 'moon');
+        }
+        if (activeTab === 'analytics') {
+          renderCharts(computeMetrics());
+        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      function updateAdminUI() {
+        const btn = document.getElementById('btnAdminLock');
+        const label = document.getElementById('adminLockLabel');
+        const icon = document.getElementById('adminLockIcon');
+        const banner = document.getElementById('viewOnlyBanner');
+
+        if (isAdminUnlocked) {
+          btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-stone-950 text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm';
+          label.textContent = state.lang === 'hi' ? 'Admin खुला (Lock)' : 'Admin Unlocked';
+          icon.setAttribute('data-lucide', 'unlock');
+          banner.classList.add('hidden');
+        } else {
+          btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm';
+          label.textContent = state.lang === 'hi' ? 'सिर्फ देखें (Unlock)' : 'View Only';
+          icon.setAttribute('data-lucide', 'lock');
+          banner.classList.remove('hidden');
+        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      function requireAdmin(actionFn) {
+        if (isAdminUnlocked) {
+          actionFn();
+          return;
+        }
+        pendingAdminAction = actionFn;
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinErrorMsg').classList.add('hidden');
+        document.getElementById('pinModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('pinInput').focus(), 50);
+      }
+
+      function t(key) {
+        return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+      }
+
+      function fmtINR(num) {
+        const val = Number(num) || 0;
+        const absVal = Math.abs(val);
+        const formatted = absVal % 1 === 0
+          ? absVal.toLocaleString('en-IN')
+          : absVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return '₹' + formatted;
+      }
+
+      function fmtSignedINR(num) {
+        const val = Number(num) || 0;
+        if (Math.abs(val) < 0.005) return '₹0';
+        return (val > 0 ? '+' : '-') + fmtINR(val);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatDateTime(dtStr) {
+        if (!dtStr) return { label: '', period: '' };
+        const d = new Date(dtStr);
+        if (isNaN(d.getTime())) return { label: dtStr, period: '' };
+        const h = d.getHours();
+        let periodKey = 'night';
+        if (h >= 5 && h < 12) periodKey = 'morning';
+        else if (h >= 12 && h < 17) periodKey = 'afternoon';
+        else if (h >= 17 && h < 21) periodKey = 'evening';
+        const datePart = d.toLocaleDateString(state.lang === 'hi' ? 'hi-IN' : 'en-IN', {
+          day: 'numeric',
+          month: 'short',
+        });
+        const timePart = d.toLocaleTimeString('en-IN', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true,
+        });
+        return { label: `${datePart}, ${timePart}`, period: t(periodKey) };
+      }
+
+      // ============================================================
+      // SMART VOICE NATURAL LANGUAGE COMMAND PARSER
+      // ============================================================
+      function parseVoiceCommand(rawInput) {
+        const original = String(rawInput || '').trim();
+        if (!original) return null;
+
+        let text = original
+          .replace(/,/g, '')
+          .replace(/\b(fifteen hundred|dedh hazar|dedh hazaar)\b/gi, '1500')
+          .replace(/\b(two thousand|do hazar|do hazaar)\b/gi, '2000')
+          .replace(/\b(four thousand|char hazar|chaar hazaar)\b/gi, '4000')
+          .replace(/\b(one thousand|ek hazar|ek hazaar)\b/gi, '1000')
+          .replace(/\b(five hundred|paanch sau|panch sau)\b/gi, '500')
+          .replace(/\b(six hundred|chhe sau|che sau)\b/gi, '600')
+          .replace(/\b(two hundred|do sau)\b/gi, '200');
+
+        const lower = text.toLowerCase();
+
+        let amount = null;
+        const currencyMatch = text.match(/(?:₹|rs\.?|inr)\s*(\d+(?:\.\d{1,2})?)/i);
+        if (currencyMatch) {
+          amount = parseFloat(currencyMatch[1]);
+        } else {
+          const cleanedForNum = text
+            .replace(/\bfriend\s*\d+/gi, '')
+            .replace(/\b(?:all|in|among)\s*\d+\s*(?:members?|friends?|people|logo|dost)/gi, '')
+            .replace(/\b\d+\s*(?:members?|friends?|people|logo|dost)\b/gi, '');
+          const nums = cleanedForNum.match(/\d+(?:\.\d{1,2})?/g);
+          if (nums && nums.length > 0) {
+            amount = parseFloat(nums[0]);
+          }
+        }
+        if (!amount || isNaN(amount) || amount <= 0) return null;
+
+        const isDeposit =
+          /\b(gave|given|deposited|deposit|received|diya|diye|jama|aaye|aaya)\b/i.test(lower) &&
+          !/\b(paid by|spent|kharch)\b/i.test(lower);
+
+        function findMentionedFriend(searchStr) {
+          const s = searchStr.toLowerCase();
+          for (const f of state.friends) {
+            const full = f.name.toLowerCase();
+            const base = full.replace(/\s*\(.*?\)\s*/g, '').trim();
+            if (full && s.includes(full)) return f;
+            if (base && base.length >= 2 && s.includes(base)) return f;
+          }
+          return null;
+        }
+
+        const matchedCats = [];
+        if (/\b(gas|petrol|diesel|fuel|cng|pump)\b/i.test(lower)) matchedCats.push('gas');
+        if (/\b(toll|highway)\b/i.test(lower)) matchedCats.push('toll');
+        if (/\b(driver|taxi|cab|car rent|tempo|traveller)\b/i.test(lower)) matchedCats.push('driver');
+        if (/\b(hotel|room|resort|camp|tent|stay|lodge)\b/i.test(lower)) matchedCats.push('hotel');
+        if (/\b(food|tea|chai|coffee|breakfast|lunch|dinner|snacks|dhaba|water|khana|nasta|nashta|restaurant)\b/i.test(lower)) matchedCats.push('food');
+
+        const primaryCat = matchedCats.length > 0 ? matchedCats[0] : 'other';
+        const pool =
+          /\b(both pools?|dono pool)\b/i.test(lower)
+            ? 'both'
+            : matchedCats.includes('hotel') && matchedCats.length === 1
+            ? 'hotel'
+            : /\bhotel\b/i.test(lower) && !matchedCats.includes('gas') && !matchedCats.includes('toll')
+            ? 'hotel'
+            : 'travel';
+
+        if (isDeposit) {
+          const friend = findMentionedFriend(lower) || state.friends[0];
+          return {
+            type: 'deposit',
+            friendId: friend ? friend.id : state.friends[0].id,
+            friendName: friend ? friend.name : 'Friend',
+            amount,
+            pool: pool === 'hotel' ? 'hotel' : pool === 'both' ? 'both' : 'travel',
+            note: original.replace(/^(hey|hi|ok|head)\s*tracker[,:\s]*/i, '').trim(),
+          };
+        }
+
+        let paidBy = 'pool';
+        let paidByName = t('commonPoolOpt');
+        const paidByMatch = lower.match(/(?:paid\s+by|by)\s+([a-z0-9\s()]+?)(?:\s+(?:in|for|split|and|$))/i);
+        if (paidByMatch) {
+          const matchedPayer = findMentionedFriend(paidByMatch[1]);
+          if (matchedPayer) {
+            paidBy = matchedPayer.id;
+            paidByName = matchedPayer.name;
+          }
+        }
+
+        let splitAmong = state.friends.map((f) => f.id);
+        const splitOnlyMatch = lower.match(/split\s+(?:in|among|between)\s+(.+)$/i);
+        if (splitOnlyMatch && !/\b(all|everyone|sab|sabhi|5|five)\b/i.test(splitOnlyMatch[1])) {
+          const mentioned = state.friends
+            .filter((f) => {
+              const base = f.name.toLowerCase().replace(/\s*\(.*?\)\s*/g, '').trim();
+              return base.length >= 2 && splitOnlyMatch[1].toLowerCase().includes(base);
+            })
+            .map((f) => f.id);
+          if (mentioned.length > 0) splitAmong = mentioned;
+        }
+
+        let note = '';
+        if (matchedCats.length > 1) {
+          note = matchedCats.map((c) => CAT_META[c].en).join(' & ');
+        } else if (matchedCats.length === 1) {
+          note = CAT_META[matchedCats[0]].en;
+        } else {
+          note = original.replace(/^(hey|hi|ok|head)\s*tracker[,:\s]*/i, '').trim();
+        }
+        if (/\b(tea|chai|coffee)\b/i.test(lower) && !/tea/i.test(note)) {
+          note += ' / Tea';
+        }
+
+        return {
+          type: 'expense',
+          amount,
+          category: primaryCat,
+          pool: pool === 'hotel' ? 'hotel' : 'travel',
+          paidBy,
+          paidByName,
+          note,
+          splitAmong,
+        };
+      }
+
+      function executeParsedCommand(rawText) {
+        const parsed = parseVoiceCommand(rawText);
+        if (!parsed) {
+          showToast(
+            state.lang === 'hi'
+              ? 'अमाउंट समझ नहीं आया — जैसे बोलें: "Add 600 toll"'
+              : 'Could not find an amount — try: "Hey Tracker add 600 toll"'
+          );
+          return false;
+        }
+
+        requireAdmin(() => {
+          const nowIso = toLocalISOString(new Date());
+          const id = (parsed.type === 'deposit' ? 'dep_' : 'exp_') + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+
+          if (parsed.type === 'deposit') {
+            state.transactions.push({
+              id,
+              type: 'deposit',
+              friendId: parsed.friendId,
+              amount: parsed.amount,
+              pool: parsed.pool,
+              note: parsed.note,
+              datetime: nowIso,
+            });
+            lastAddedTxId = id;
+            saveState();
+            renderAll();
+            showToast(`🎤 +${fmtINR(parsed.amount)} deposit from ${parsed.friendName}`, true);
+          } else {
+            state.transactions.push({
+              id,
+              type: 'expense',
+              amount: parsed.amount,
+              category: parsed.category,
+              pool: parsed.pool,
+              paidBy: parsed.paidBy,
+              note: parsed.note,
+              datetime: nowIso,
+              splitAmong: parsed.splitAmong,
+            });
+            lastAddedTxId = id;
+            saveState();
+            renderAll();
+            const each = parsed.amount / (parsed.splitAmong.length || 1);
+            showToast(
+              `🎤 Added ${fmtINR(parsed.amount)} (${parsed.note}) • ${fmtINR(each)} × ${parsed.splitAmong.length} split!`,
+              true
+            );
+          }
+
+          document.getElementById('voiceCmdInput').value = '';
+          document.getElementById('voiceParsedPreview').classList.add('hidden');
+        });
+        return true;
+      }
+
+      function updateVoicePreview(val) {
+        const box = document.getElementById('voiceParsedPreview');
+        const txt = document.getElementById('voiceParsedText');
+        const parsed = parseVoiceCommand(val);
+        if (!parsed) {
+          box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        if (parsed.type === 'deposit') {
+          txt.textContent = `Deposit: +${fmtINR(parsed.amount)} from ${parsed.friendName} • ${parsed.pool.toUpperCase()}`;
+        } else {
+          const each = parsed.amount / (parsed.splitAmong.length || 1);
+          txt.textContent = `Expense: ${fmtINR(parsed.amount)} (${parsed.note}) • Paid by: ${parsed.paidByName} • ${fmtINR(each)} × ${parsed.splitAmong.length} friends`;
+        }
+      }
+
+      function computeMetrics() {
+        const friendMap = {};
+        state.friends.forEach((f) => {
+          friendMap[f.id] = {
+            id: f.id,
+            name: f.name,
+            givenDeposits: 0,
+            givenTravel: 0,
+            givenHotel: 0,
+            paidOwnPocket: 0,
+            givenTotal: 0,
+            shareTotal: 0,
+            shareTravel: 0,
+            shareHotel: 0,
+            balance: 0,
+          };
+        });
+
+        let totalCollected = 0;
+        let totalSpent = 0;
+        let poolSpent = 0;
+        let ownPocketSpent = 0;
+
+        let travelCollected = 0;
+        let hotelCollected = 0;
+        let travelSpent = 0;
+        let hotelSpent = 0;
+        const categoryTotals = { gas: 0, toll: 0, driver: 0, hotel: 0, food: 0, other: 0 };
+
+        state.transactions.forEach((tx) => {
+          const amt = Number(tx.amount) || 0;
+
+          if (tx.type === 'deposit') {
+            totalCollected += amt;
+            const fm = friendMap[tx.friendId];
+            if (tx.pool === 'hotel') {
+              hotelCollected += amt;
+              if (fm) fm.givenHotel += amt;
+            } else if (tx.pool === 'both') {
+              travelCollected += amt / 2;
+              hotelCollected += amt / 2;
+              if (fm) {
+                fm.givenTravel += amt / 2;
+                fm.givenHotel += amt / 2;
+              }
+            } else {
+              travelCollected += amt;
+              if (fm) fm.givenTravel += amt;
+            }
+            if (fm) fm.givenDeposits += amt;
+          } else if (tx.type === 'expense') {
+            totalSpent += amt;
+            if (tx.pool === 'hotel') hotelSpent += amt;
+            else travelSpent += amt;
+            const cat = CAT_META[tx.category] ? tx.category : 'other';
+            categoryTotals[cat] += amt;
+
+            const paidBy = tx.paidBy && tx.paidBy !== 'pool' && friendMap[tx.paidBy] ? tx.paidBy : 'pool';
+            if (paidBy === 'pool') {
+              poolSpent += amt;
+            } else {
+              ownPocketSpent += amt;
+              friendMap[paidBy].paidOwnPocket += amt;
+            }
+
+            const validSplit = (tx.splitAmong || []).filter((id) => friendMap[id]);
+            const splitCount = validSplit.length;
+            if (splitCount > 0) {
+              const perHead = amt / splitCount;
+              validSplit.forEach((id) => {
+                friendMap[id].shareTotal += perHead;
+                if (tx.pool === 'hotel') friendMap[id].shareHotel += perHead;
+                else friendMap[id].shareTravel += perHead;
+              });
+            }
+          }
+        });
+
+        Object.values(friendMap).forEach((fm) => {
+          fm.givenTotal = fm.givenDeposits + fm.paidOwnPocket;
+          fm.balance = fm.givenTotal - fm.shareTotal;
+        });
+
+        const poolTotalLeft = totalCollected - poolSpent;
+        const perPersonAvg = state.friends.length > 0 ? totalSpent / state.friends.length : 0;
+
+        const friendStats = state.friends.map((f) => friendMap[f.id]);
+        const debtors = friendStats
+          .filter((f) => f.balance < -0.005)
+          .map((f) => ({ id: f.id, name: f.name, amount: Math.abs(f.balance) }));
+        const creditors = friendStats
+          .filter((f) => f.balance > 0.005)
+          .map((f) => ({ id: f.id, name: f.name, amount: f.balance }));
+
+        return {
+          friendStats,
+          friendMap,
+          totalCollected,
+          totalSpent,
+          poolSpent,
+          ownPocketSpent,
+          poolTotalLeft,
+          perPersonAvg,
+          travelCollected,
+          hotelCollected,
+          travelSpent,
+          hotelSpent,
+          categoryTotals,
+          debtors,
+          creditors,
+        };
+      }
+
+      let toastTimer = null;
+      function showToast(msg, showUndo) {
+        const el = document.getElementById('toast');
+        const undoBtn = document.getElementById('btnToastUndo');
+        document.getElementById('toastMsg').textContent = msg;
+        if (showUndo && lastAddedTxId) {
+          undoBtn.classList.remove('hidden');
+        } else {
+          undoBtn.classList.add('hidden');
+        }
+        el.classList.remove('hidden', 'toast-enter');
+        void el.offsetWidth;
+        el.classList.add('toast-enter');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, showUndo ? 4500 : 2800);
+      }
+
+      function applyTranslations() {
+        document.documentElement.lang = state.lang;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (key === 'tabLedger') {
+            el.innerHTML = `${t('tabLedger')} (<span id="ledgerCountBadge">${state.transactions.length}</span>)`;
+          } else {
+            el.textContent = t(key);
+          }
+        });
+        document.getElementById('btnLang').textContent = state.lang === 'hi' ? 'EN' : 'हिं';
+        document.getElementById('expNote').placeholder =
+          state.lang === 'hi' ? 'जैसे: सुबह का टोल, दोपहर में गैस...' : 'e.g. Morning toll, afternoon gas...';
+        document.getElementById('depNote').placeholder =
+          state.lang === 'hi' ? 'जैसे: ट्रैवल पूल के लिए' : 'e.g. Received for travel pool';
+        document.getElementById('newFriendName').placeholder =
+          state.lang === 'hi' ? 'नए दोस्त का नाम...' : 'New friend name...';
+        updateAdminUI();
+      }
+
+      function renderSplitCheckboxes() {
+        const container = document.getElementById('splitCheckboxes');
+        const validIds = new Set(state.friends.map((f) => f.id));
+        selectedSplitIds.forEach((id) => {
+          if (!validIds.has(id)) selectedSplitIds.delete(id);
+        });
+        if (selectedSplitIds.size === 0 && state.friends.length > 0) {
+          state.friends.forEach((f) => selectedSplitIds.add(f.id));
+        }
+
+        container.innerHTML = state.friends
+          .map((f) => {
+            const checked = selectedSplitIds.has(f.id);
+            return `
+              <button type="button" data-split-id="${escapeHtml(f.id)}"
+                class="split-toggle-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1 ${
+                  checked
+                    ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
+                    : 'bg-white text-stone-600 border-sand-200 hover:bg-sand-100'
+                }">
+                <span>${checked ? '✓' : '+'}</span>
+                <span>${escapeHtml(f.name)}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        updateSplitPreview();
+      }
+
+      function updateSplitPreview() {
+        const amt = parseFloat(document.getElementById('expAmount').value) || 0;
+        const count = selectedSplitIds.size;
+        const textEl = document.getElementById('splitPreviewText');
+        if (count === 0) {
+          textEl.textContent =
+            state.lang === 'hi' ? 'कम से कम 1 दोस्त चुनें' : 'Select at least 1 friend';
+          return;
+        }
+        if (amt <= 0) {
+          textEl.textContent =
+            state.lang === 'hi'
+              ? `${count} दोस्तों में बराबर स्प्लिट होगा — अमाउंट डालें`
+              : `Will split equally among ${count} friends — enter amount`;
+          return;
+        }
+        const each = amt / count;
+        textEl.textContent =
+          state.lang === 'hi'
+            ? `${fmtINR(amt)} ÷ ${count} दोस्त = ${fmtINR(each)} प्रति व्यक्ति कटेगा`
+            : `${fmtINR(amt)} ÷ ${count} friends = ${fmtINR(each)} per person`;
+      }
+
+      function renderFriendSelects() {
+        const depSel = document.getElementById('depFriend');
+        const curDep = depSel.value;
+        depSel.innerHTML = state.friends
+          .map((f) => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`)
+          .join('');
+        if (state.friends.some((f) => f.id === curDep)) depSel.value = curDep;
+
+        const paidSel = document.getElementById('expPaidBy');
+        const curPaid = paidSel.value;
+        paidSel.innerHTML =
+          `<option value="pool">👛 ${escapeHtml(t('commonPoolOpt'))}</option>` +
+          state.friends
+            .map((f) => `<option value="${escapeHtml(f.id)}">👤 ${escapeHtml(f.name)} (${state.lang === 'hi' ? 'अपनी जेब से' : 'Own Pocket'})</option>`)
+            .join('');
+        if (curPaid === 'pool' || state.friends.some((f) => f.id === curPaid)) {
+          paidSel.value = curPaid || 'pool';
+        }
+      }
+
+      function renderSettlementPlan(m) {
+        const box = document.getElementById('settlementPlanBox');
+        if (m.debtors.length === 0 && m.creditors.length === 0) {
+          box.innerHTML = `<div class="text-xs text-stone-500 py-3 text-center bg-sand-50 rounded-xl">${state.lang === 'hi' ? 'सभी का हिसाब बिल्कुल बराबर (₹0) है!' : 'Everyone is completely settled (₹0)!'}</div>`;
+          return;
+        }
+
+        const totalToCollect = m.debtors.reduce((s, d) => s + d.amount, 0);
+        const totalToRefund = m.creditors.reduce((s, c) => s + c.amount, 0);
+
+        let html = '';
+
+        if (m.debtors.length > 0) {
+          html += `
+            <div class="rounded-xl bg-rose-50/70 border border-rose-200 p-3">
+              <div class="text-xs font-bold text-rose-800 mb-2 flex items-center justify-between">
+                <span>${state.lang === 'hi' ? '1️⃣ पहले ये दोस्त पूल में पैसे देंगे (Collect)' : '1️⃣ Collect from Minus Friends (Into Trip Pool)'}</span>
+                <span>${fmtINR(totalToCollect)}</span>
+              </div>
+              <div class="space-y-1.5">
+                ${m.debtors
+                  .map(
+                    (d) => `
+                  <div class="flex items-center justify-between text-xs bg-white/90 px-3 py-2 rounded-lg border border-rose-100">
+                    <span class="font-semibold text-stone-800">${escapeHtml(d.name)} <span class="text-stone-400 font-normal">→ ${state.lang === 'hi' ? 'पूल को दें' : 'pays Trip Pool'}</span></span>
+                    <span class="font-extrabold text-rose-600">${fmtINR(d.amount)}</span>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        if (m.creditors.length > 0) {
+          html += `
+            <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3">
+              <div class="text-xs font-bold text-emerald-800 mb-2 flex items-center justify-between">
+                <span>${m.debtors.length > 0 ? '2️⃣ ' : ''}${state.lang === 'hi' ? 'पूल से इन दोस्तों को वापस मिलेंगे (Refund)' : 'Refund to Plus Friends (From Trip Pool)'}</span>
+                <span>${fmtINR(totalToRefund)}</span>
+              </div>
+              <div class="space-y-1.5">
+                ${m.creditors
+                  .map(
+                    (c) => `
+                  <div class="flex items-center justify-between text-xs bg-white/90 px-3 py-2 rounded-lg border border-emerald-100">
+                    <span class="font-semibold text-stone-800"><span class="text-stone-400 font-normal">${state.lang === 'hi' ? 'पूल से' : 'Trip Pool →'}</span> ${escapeHtml(c.name)}</span>
+                    <span class="font-extrabold text-emerald-700">${fmtINR(c.amount)}</span>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="text-[11px] text-stone-600 bg-sand-50 border border-sand-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <span>${state.lang === 'hi' ? 'पूल में बचा बैलेंस' : 'Pool Balance Left'}: <strong>${fmtSignedINR(m.poolTotalLeft).replace(/^\+/, '')}</strong> + ${state.lang === 'hi' ? 'वसूली' : 'Collect'}: <strong>${fmtINR(totalToCollect)}</strong></span>
+            <span class="font-bold text-amber-800">= ${fmtINR(totalToRefund)} ${state.lang === 'hi' ? 'कुल वापसी' : 'Total Refunds'}</span>
+          </div>
+        `;
+
+        box.innerHTML = html;
+      }
+
+      function renderTxItem(tx, friendMap, compact) {
+        const dt = formatDateTime(tx.datetime);
+
+        const actionBtns = `
+          <button type="button" data-edit-tx="${escapeHtml(tx.id)}" class="p-1.5 rounded-lg text-stone-400 hover:text-amber-700 hover:bg-amber-50 transition" title="Edit">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+          </button>
+          <button type="button" data-del-tx="${escapeHtml(tx.id)}" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        `;
+
+        if (tx.type === 'deposit') {
+          const fname = friendMap[tx.friendId] ? friendMap[tx.friendId].name : 'Friend';
+          const poolLabel =
+            tx.pool === 'hotel'
+              ? state.lang === 'hi' ? 'होटल पूल' : 'Hotel Pool'
+              : tx.pool === 'both'
+              ? state.lang === 'hi' ? 'दोनों पूल' : 'Both Pools'
+              : state.lang === 'hi' ? 'गैस/ड्राइवर/टोल पूल' : 'Travel Pool';
+
+          return `
+            <div class="flex items-start justify-between gap-2.5 p-3 rounded-xl bg-emerald-50/50 border border-emerald-200/70">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 font-bold text-sm">↓</div>
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-bold text-stone-900 truncate">
+                    ${escapeHtml(fname)} <span class="font-normal text-stone-500">• ${poolLabel}</span>
+                  </div>
+                  ${tx.note ? `<div class="text-xs text-stone-600 truncate">${escapeHtml(tx.note)}</div>` : ''}
+                  <div class="text-[11px] text-stone-500 mt-1 flex items-center gap-1.5 flex-wrap">
+                    <span class="px-1.5 py-0.5 rounded bg-white/90 border border-emerald-200/70 font-medium">${dt.period}</span>
+                    <span>${dt.label}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <div class="text-right mr-1">
+                  <div class="text-sm font-extrabold text-emerald-700">+${fmtINR(tx.amount)}</div>
+                  <div class="text-[10px] font-semibold text-emerald-600 uppercase">${state.lang === 'hi' ? 'जमा' : 'Deposit'}</div>
+                </div>
+                ${!compact ? actionBtns : ''}
+              </div>
+            </div>
+          `;
+        } else {
+          const cat = CAT_META[tx.category] || CAT_META.other;
+          const catName = state.lang === 'hi' ? cat.hi : cat.en;
+          const splitIds = (tx.splitAmong || []).filter((id) => friendMap[id]);
+          const splitCount = splitIds.length || 1;
+          const each = (Number(tx.amount) || 0) / splitCount;
+          const poolTag =
+            tx.pool === 'hotel'
+              ? state.lang === 'hi' ? 'होटल' : 'Hotel'
+              : state.lang === 'hi' ? 'ट्रैवल' : 'Travel';
+
+          const isOwnPocket = tx.paidBy && tx.paidBy !== 'pool' && friendMap[tx.paidBy];
+          const paidByBadge = isOwnPocket
+            ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-semibold text-[10px]">👤 ${escapeHtml(friendMap[tx.paidBy].name)}</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-[10px]">👛 Pool</span>`;
+
+          return `
+            <div class="flex items-start justify-between gap-2.5 p-3 rounded-xl bg-white border border-sand-200">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0 mt-0.5 text-base">${cat.emoji}</div>
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-bold text-stone-900 truncate">
+                    ${escapeHtml(tx.note || catName)}
+                    <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded-md bg-sand-100 text-stone-600 font-semibold">${poolTag}</span>
+                  </div>
+                  <div class="text-xs text-amber-800 font-medium mt-0.5">
+                    ${fmtINR(each)} × ${splitCount} ${state.lang === 'hi' ? 'दोस्त' : 'friends'}
+                    ${!compact ? `<span class="text-stone-400 font-normal"> (${splitIds.map((id) => escapeHtml(friendMap[id].name)).join(', ')})</span>` : ''}
+                  </div>
+                  <div class="text-[11px] text-stone-500 mt-1 flex items-center gap-1.5 flex-wrap">
+                    ${paidByBadge}
+                    <span class="px-1.5 py-0.5 rounded bg-sand-50 border border-sand-200 font-medium">${dt.period}</span>
+                    <span>${dt.label}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <div class="text-right mr-1">
+                  <div class="text-sm font-extrabold text-rose-600">-${fmtINR(tx.amount)}</div>
+                  <div class="text-[10px] font-semibold text-stone-400">${catName}</div>
+                </div>
+                ${!compact ? actionBtns : ''}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function renderCharts(metrics) {
+        if (typeof Chart === 'undefined') return;
+        const isDark = currentTheme === 'dark';
+        const textColor = isDark ? '#D6D3D1' : '#57534E';
+        const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+        const borderColor = isDark ? '#181614' : '#FFFFFF';
+
+        const catCtx = document.getElementById('categoryChart');
+        const catKeys = Object.keys(CAT_META);
+        const catValues = catKeys.map((k) => Number(metrics.categoryTotals[k] || 0));
+        const hasExpenses = catValues.some((v) => v > 0);
+        const catLabels = catKeys.map((k) => `${CAT_META[k].emoji} ${state.lang === 'hi' ? CAT_META[k].hi : CAT_META[k].en}`);
+        const catColors = catKeys.map((k) => CAT_META[k].color);
+
+        if (categoryChartInstance) categoryChartInstance.destroy();
+        categoryChartInstance = new Chart(catCtx, {
+          type: 'doughnut',
+          data: {
+            labels: hasExpenses ? catLabels : [state.lang === 'hi' ? 'अभी कोई खर्च नहीं' : 'No expenses yet'],
+            datasets: [
+              {
+                data: hasExpenses ? catValues : [1],
+                backgroundColor: hasExpenses ? catColors : [isDark ? '#2F2A24' : '#EFE3CC'],
+                borderWidth: 2,
+                borderColor,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, color: textColor, font: { size: 11 } } },
+              tooltip: {
+                enabled: hasExpenses,
+                callbacks: {
+                  label: (ctx) => ` ${ctx.label}: ${fmtINR(ctx.raw)}`,
+                },
+              },
+            },
+          },
+        });
+
+        const balCtx = document.getElementById('balanceChart');
+        const names = metrics.friendStats.map((f) => f.name);
+        const balances = metrics.friendStats.map((f) => Number(f.balance.toFixed(2)));
+        const barColors = balances.map((v) => (v >= 0 ? '#10B981' : '#F43F5E'));
+
+        if (balanceChartInstance) balanceChartInstance.destroy();
+        balanceChartInstance = new Chart(balCtx, {
+          type: 'bar',
+          data: {
+            labels: names,
+            datasets: [
+              {
+                label: state.lang === 'hi' ? 'नेट बैलेंस (₹)' : 'Net Balance (₹)',
+                data: balances,
+                backgroundColor: barColors,
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${fmtSignedINR(ctx.raw)}`,
+                },
+              },
+            },
+            scales: {
+              x: { ticks: { color: textColor }, grid: { display: false } },
+              y: {
+                ticks: {
+                  color: textColor,
+                  callback: (val) => '₹' + val,
+                },
+                grid: { color: gridColor },
+              },
+            },
+          },
+        });
+      }
+
+      function renderAll() {
+        applyTranslations();
+        const m = computeMetrics();
+
+        // KPIs
+        document.getElementById('kpiCollectedVal').textContent = fmtINR(m.totalCollected);
+        document.getElementById('kpiOwnPocketSub').textContent =
+          m.ownPocketSpent > 0
+            ? `+ ${fmtINR(m.ownPocketSpent)} ${state.lang === 'hi' ? 'जेब से पे' : 'own-pocket'}`
+            : state.lang === 'hi' ? 'ट्रिप पूल में कुल जमा' : 'Collected in trip pool';
+
+        document.getElementById('kpiSpentVal').textContent = fmtINR(m.totalSpent);
+        document.getElementById('kpiSpentSub').textContent =
+          state.lang === 'hi'
+            ? `पूल: ${fmtINR(m.poolSpent)} • दोस्त: ${fmtINR(m.ownPocketSpent)}`
+            : `Pool: ${fmtINR(m.poolSpent)} • Friends: ${fmtINR(m.ownPocketSpent)}`;
+
+        const cashEl = document.getElementById('kpiCashVal');
+        cashEl.textContent = fmtSignedINR(m.poolTotalLeft).replace(/^\+/, '');
+        cashEl.className =
+          'text-lg sm:text-xl font-extrabold mt-0.5 ' +
+          (m.poolTotalLeft < 0 ? 'text-rose-600' : 'text-amber-700');
+
+        document.getElementById('kpiPerPersonVal').textContent = fmtINR(m.perPersonAvg);
+        document.getElementById('kpiFriendCountSub').textContent =
+          state.lang === 'hi' ? `${state.friends.length} दोस्तों में` : `Across ${state.friends.length} friends`;
+
+        // Pool Bars
+        const tPct = m.travelCollected > 0 ? Math.min(100, (m.travelSpent / m.travelCollected) * 100) : m.travelSpent > 0 ? 100 : 0;
+        const tLeft = m.travelCollected - m.travelSpent;
+        document.getElementById('travelPoolMeta').textContent = `${fmtINR(m.travelSpent)} / ${fmtINR(m.travelCollected)}`;
+        document.getElementById('travelPoolBar').style.width = `${tPct}%`;
+        document.getElementById('travelPoolSpent').textContent = `${t('spentLbl')}: ${fmtINR(m.travelSpent)}`;
+        const tLeftEl = document.getElementById('travelPoolLeft');
+        tLeftEl.textContent = `${t('leftLbl')}: ${fmtSignedINR(tLeft).replace(/^\+/, '')}`;
+        tLeftEl.className = 'font-semibold ' + (tLeft < 0 ? 'text-rose-600' : 'text-emerald-700');
+
+        const hPct = m.hotelCollected > 0 ? Math.min(100, (m.hotelSpent / m.hotelCollected) * 100) : m.hotelSpent > 0 ? 100 : 0;
+        const hLeft = m.hotelCollected - m.hotelSpent;
+        document.getElementById('hotelPoolMeta').textContent = `${fmtINR(m.hotelSpent)} / ${fmtINR(m.hotelCollected)}`;
+        document.getElementById('hotelPoolBar').style.width = `${hPct}%`;
+        document.getElementById('hotelPoolSpent').textContent = `${t('spentLbl')}: ${fmtINR(m.hotelSpent)}`;
+        const hLeftEl = document.getElementById('hotelPoolLeft');
+        hLeftEl.textContent = `${t('leftLbl')}: ${fmtSignedINR(hLeft).replace(/^\+/, '')}`;
+        hLeftEl.className = 'font-semibold ' + (hLeft < 0 ? 'text-rose-600' : 'text-emerald-700');
+
+        // Overview Friends List
+        const ovFriendsEl = document.getElementById('overviewFriendsList');
+        ovFriendsEl.innerHTML = m.friendStats
+          .map((fs) => {
+            const isPos = fs.balance > 0.005;
+            const isNeg = fs.balance < -0.005;
+            const badgeClass = isPos
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              : isNeg
+              ? 'bg-rose-50 text-rose-700 border-rose-200'
+              : 'bg-sand-100 text-stone-600 border-sand-200';
+            const statusText = isPos ? t('plusStatus') : isNeg ? t('minusStatus') : t('evenStatus');
+            const pocketTag =
+              fs.paidOwnPocket > 0
+                ? ` <span class="text-sky-600 font-semibold">(+${fmtINR(fs.paidOwnPocket)} pocket)</span>`
+                : '';
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-sand-200 bg-sand-50/50 hover:bg-sand-50 transition">
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-stone-900 truncate">${escapeHtml(fs.name)}</div>
+                  <div class="text-[11px] text-stone-500 mt-0.5">
+                    ${t('givenLbl')}: <span class="font-semibold text-stone-700">${fmtINR(fs.givenTotal)}</span>${pocketTag}
+                    • ${t('shareLbl')}: <span class="font-semibold text-stone-700">${fmtINR(fs.shareTotal)}</span>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="inline-flex items-center px-2.5 py-1 rounded-lg border text-sm font-extrabold ${badgeClass}">
+                    ${fmtSignedINR(fs.balance)}
+                  </div>
+                  <div class="text-[10px] font-medium mt-0.5 ${isNeg ? 'text-rose-600' : isPos ? 'text-emerald-700' : 'text-stone-500'}">${statusText}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        renderSettlementPlan(m);
+
+        // Detailed Friends Grid
+        const detGrid = document.getElementById('friendsDetailedGrid');
+        detGrid.innerHTML = m.friendStats
+          .map((fs) => {
+            const isPos = fs.balance > 0.005;
+            const isNeg = fs.balance < -0.005;
+            const borderAccent = isNeg ? 'border-rose-300 bg-rose-50/20' : isPos ? 'border-emerald-200 bg-white' : 'border-sand-200 bg-white';
+            return `
+              <div class="rounded-2xl border ${borderAccent} p-4 shadow-xs flex flex-col justify-between gap-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <h3 class="text-base font-bold text-stone-900 truncate">${escapeHtml(fs.name)}</h3>
+                      <button type="button" data-edit-friend="${escapeHtml(fs.id)}" class="p-1 rounded-md text-stone-400 hover:text-amber-700 hover:bg-amber-50 transition" title="Edit name">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                    <div class="text-xs font-medium mt-0.5 ${isNeg ? 'text-rose-600' : isPos ? 'text-emerald-700' : 'text-stone-500'}">
+                      ${isPos ? t('plusStatus') : isNeg ? t('minusStatus') : t('evenStatus')}
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-xl font-extrabold ${isNeg ? 'text-rose-600' : isPos ? 'text-emerald-700' : 'text-stone-700'}">
+                      ${fmtSignedINR(fs.balance)}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-xs bg-sand-50 rounded-xl p-2.5 border border-sand-200/70">
+                  <div>
+                    <div class="text-stone-500 text-[11px]">${t('givenBreakLbl')}</div>
+                    <div class="font-bold text-stone-800 mt-0.5">${fmtINR(fs.givenTotal)}</div>
+                    <div class="text-[10px] text-stone-500">Pool: ${fmtINR(fs.givenDeposits)} • Pocket: ${fmtINR(fs.paidOwnPocket)}</div>
+                  </div>
+                  <div>
+                    <div class="text-stone-500 text-[11px]">${t('shareLbl')}</div>
+                    <div class="font-bold text-rose-700 mt-0.5">-${fmtINR(fs.shareTotal)}</div>
+                    <div class="text-[10px] text-stone-500">Travel: ${fmtINR(fs.shareTravel)} • Hotel: ${fmtINR(fs.shareHotel)}</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  <button type="button" data-quick-dep="${escapeHtml(fs.id)}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>${t('quickDeposit')}</span>
+                  </button>
+                  ${
+                    state.friends.length > 1
+                      ? `<button type="button" data-del-friend="${escapeHtml(fs.id)}" class="py-2 px-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition" title="Remove friend">
+                          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>`
+                      : ''
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        // Sorted Transactions (Newest first)
+        const sortedTx = [...state.transactions].sort((a, b) => new Date(b.datetime) - new Date(a.datetime));
+
+        const recentEl = document.getElementById('recentTxList');
+        if (sortedTx.length === 0) {
+          recentEl.innerHTML = `<div class="text-xs text-stone-500 text-center py-6 bg-sand-50 rounded-xl border border-dashed border-sand-200">${t('noTx')}</div>`;
+        } else {
+          recentEl.innerHTML = sortedTx.slice(0, 5).map((tx) => renderTxItem(tx, m.friendMap, true)).join('');
+        }
+
+        const filteredTx = sortedTx.filter((tx) => {
+          if (activeLedgerFilter === 'expense') return tx.type === 'expense';
+          if (activeLedgerFilter === 'deposit') return tx.type === 'deposit';
+          if (activeLedgerFilter === 'travel') return tx.pool === 'travel' || tx.pool === 'both';
+          if (activeLedgerFilter === 'hotel') return tx.pool === 'hotel' || tx.pool === 'both';
+          return true;
+        });
+
+        const fullEl = document.getElementById('fullLedgerList');
+        if (filteredTx.length === 0) {
+          fullEl.innerHTML = `<div class="text-xs text-stone-500 text-center py-8 bg-sand-50 rounded-xl border border-dashed border-sand-200">${t('noTx')}</div>`;
+        } else {
+          fullEl.innerHTML = filteredTx.map((tx) => renderTxItem(tx, m.friendMap, false)).join('');
+        }
+
+        renderSplitCheckboxes();
+        renderFriendSelects();
+
+        if (activeTab === 'analytics') {
+          renderCharts(m);
+        }
+
+        if (typeof lucide !== 'undefined') {
+          lucide.createIcons();
+        }
+      }
+
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isMatch = btn.getAttribute('data-tab') === tabName;
+          btn.classList.toggle('active', isMatch);
+          if (!isMatch) btn.classList.add('text-stone-700');
+          else btn.classList.remove('text-stone-700');
+        });
+        document.querySelectorAll('.tab-view').forEach((v) => v.classList.add('hidden'));
+        const target = document.getElementById('view-' + tabName);
+        if (target) target.classList.remove('hidden');
+        if (tabName === 'analytics') {
+          renderCharts(computeMetrics());
+        }
+      }
+
+      function switchFormMode(mode) {
+        const expForm = document.getElementById('expenseForm');
+        const depForm = document.getElementById('depositForm');
+        const expBtn = document.getElementById('modeExpenseBtn');
+        const depBtn = document.getElementById('modeDepositBtn');
+
+        if (mode === 'expense') {
+          expForm.classList.remove('hidden');
+          depForm.classList.add('hidden');
+          expBtn.className = 'py-3 text-sm font-bold text-rose-700 bg-white border-b-2 border-rose-600 flex items-center justify-center gap-1.5';
+          depBtn.className = 'py-3 text-sm font-semibold text-stone-500 hover:text-stone-800 border-b-2 border-transparent flex items-center justify-center gap-1.5';
+          document.getElementById('expDateTime').value = toLocalISOString(new Date());
+        } else {
+          expForm.classList.add('hidden');
+          depForm.classList.remove('hidden');
+          depBtn.className = 'py-3 text-sm font-bold text-emerald-700 bg-white border-b-2 border-emerald-600 flex items-center justify-center gap-1.5';
+          expBtn.className = 'py-3 text-sm font-semibold text-stone-500 hover:text-stone-800 border-b-2 border-transparent flex items-center justify-center gap-1.5';
+          document.getElementById('depDateTime').value = toLocalISOString(new Date());
+        }
+      }
+
+      function copyTextToClipboard(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg),
+            () => fallbackCopy(text, successMsg)
+          );
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Copy failed');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function triggerDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        pendingConfirmAction = onConfirm;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function renderEditExpSplitBox() {
+        const box = document.getElementById('editExpSplitBox');
+        box.innerHTML = state.friends
+          .map((f) => {
+            const checked = editExpSplitIds.has(f.id);
+            return `
+              <button type="button" data-edit-split-id="${escapeHtml(f.id)}"
+                class="edit-split-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                  checked
+                    ? 'bg-amber-600 text-white border-amber-600'
+                    : 'bg-white text-stone-600 border-sand-200 hover:bg-sand-100'
+                }">
+                ${checked ? '✓ ' : '+ '}${escapeHtml(f.name)}
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      function openEditTxModal(txId) {
+        const tx = state.transactions.find((x) => x.id === txId);
+        if (!tx) return;
+
+        document.getElementById('editTxId').value = tx.id;
+        document.getElementById('editTxType').value = tx.type;
+        document.getElementById('editTxAmount').value = tx.amount;
+        document.getElementById('editTxDateTime').value = tx.datetime || toLocalISOString(new Date());
+        document.getElementById('editTxNote').value = tx.note || '';
+
+        const depFields = document.getElementById('editDepositFields');
+        const expFields = document.getElementById('editExpenseFields');
+
+        if (tx.type === 'deposit') {
+          document.getElementById('editTxModalTitle').textContent = state.lang === 'hi' ? 'जमा एंट्री एडिट करें' : 'Edit Deposit Entry';
+          depFields.classList.remove('hidden');
+          expFields.classList.add('hidden');
+          const sel = document.getElementById('editDepFriend');
+          sel.innerHTML = state.friends
+            .map((f) => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`)
+            .join('');
+          sel.value = tx.friendId;
+          document.getElementById('editDepPool').value = tx.pool || 'travel';
+        } else {
+          document.getElementById('editTxModalTitle').textContent = state.lang === 'hi' ? 'खर्च एंट्री एडिट करें' : 'Edit Expense Entry';
+          expFields.classList.remove('hidden');
+          depFields.classList.add('hidden');
+          document.getElementById('editExpCat').value = tx.category || 'other';
+          document.getElementById('editExpPool').value = tx.pool || 'travel';
+          const pSel = document.getElementById('editExpPaidBy');
+          pSel.innerHTML =
+            `<option value="pool">👛 ${escapeHtml(t('commonPoolOpt'))}</option>` +
+            state.friends
+              .map((f) => `<option value="${escapeHtml(f.id)}">👤 ${escapeHtml(f.name)} (Own Pocket)</option>`)
+              .join('');
+          pSel.value = tx.paidBy || 'pool';
+          editExpSplitIds = new Set(tx.splitAmong || state.friends.map((f) => f.id));
+          renderEditExpSplitBox();
+        }
+
+        document.getElementById('editTxModal').classList.remove('hidden');
+      }
+
+      // ============================================================
+      // VOICE RECOGNITION
+      // ============================================================
+      function toggleVoiceListening() {
+        requireAdmin(() => {
+          const micBtn = document.getElementById('btnVoiceMic');
+          const statusEl = document.getElementById('voiceStatusBadge');
+          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+          if (!SpeechRec) {
+            showToast('Voice mic unavailable in this browser — use keyboard mic or type/tap a command!');
+            document.getElementById('voiceCmdInput').focus();
+            return;
+          }
+
+          if (isListening && speechRecognition) {
+            try { speechRecognition.stop(); } catch (e) {}
+            return;
+          }
+
+          try {
+            speechRecognition = new SpeechRec();
+            speechRecognition.lang = 'en-IN';
+            speechRecognition.interimResults = true;
+            speechRecognition.maxAlternatives = 1;
+
+            speechRecognition.onstart = () => {
+              isListening = true;
+              micBtn.classList.add('mic-listening');
+              statusEl.textContent = '🔴 Listening... Speak now (e.g. "Hey Tracker add 1500 gas")';
+            };
+
+            speechRecognition.onresult = (event) => {
+              let transcript = '';
+              let isFinal = false;
+              for (let i = event.resultIndex; i < event.results.length; i++) {
+                transcript += event.results[i][0].transcript;
+                if (event.results[i].isFinal) isFinal = true;
+              }
+              const input = document.getElementById('voiceCmdInput');
+              input.value = transcript.trim();
+              updateVoicePreview(input.value);
+              if (isFinal && input.value) {
+                executeParsedCommand(input.value);
+              }
+            };
+
+            speechRecognition.onerror = () => {
+              isListening = false;
+              micBtn.classList.remove('mic-listening');
+              statusEl.textContent = t('voiceHint');
+              showToast('Mic blocked or unavailable — use phone keyboard mic or tap an example!');
+            };
+
+            speechRecognition.onend = () => {
+              isListening = false;
+              micBtn.classList.remove('mic-listening');
+              statusEl.textContent = t('voiceHint');
+            };
+
+            speechRecognition.start();
+          } catch (err) {
+            isListening = false;
+            micBtn.classList.remove('mic-listening');
+            showToast('Use phone keyboard mic or type directly in the command box');
+            document.getElementById('voiceCmdInput').focus();
+          }
+        });
+      }
+
+      // Admin Lock / Unlock & PIN Modal Listeners
+      document.getElementById('btnAdminLock').addEventListener('click', () => {
+        if (isAdminUnlocked) {
+          isAdminUnlocked = false;
+          updateAdminUI();
+          showToast(state.lang === 'hi' ? '🔒 View-Only मोड लॉक हो गया' : '🔒 Locked — View-Only Mode active');
+        } else {
+          requireAdmin(() => {
+            showToast(state.lang === 'hi' ? '🔓 Admin अनलॉक हो गया!' : '🔓 Admin Unlocked! You can now edit.');
+          });
+        }
+      });
+
+      document.getElementById('btnBannerUnlock').addEventListener('click', () => {
+        requireAdmin(() => {
+          showToast(state.lang === 'hi' ? '🔓 Admin अनलॉक हो गया!' : '🔓 Admin Unlocked! You can now edit.');
+        });
+      });
+
+      document.getElementById('cancelPinBtn').addEventListener('click', () => {
+        document.getElementById('pinModal').classList.add('hidden');
+        pendingAdminAction = null;
+      });
+
+      document.getElementById('pinForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('pinInput').value.trim();
+        if (entered === ADMIN_PIN) {
+          isAdminUnlocked = true;
+          document.getElementById('pinModal').classList.add('hidden');
+          updateAdminUI();
+          const fn = pendingAdminAction;
+          pendingAdminAction = null;
+          if (typeof fn === 'function') fn();
+        } else {
+          document.getElementById('pinErrorMsg').classList.remove('hidden');
+          document.getElementById('pinInput').value = '';
+          document.getElementById('pinInput').focus();
+        }
+      });
+
+      // Night Mode Toggle
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        saveTheme(currentTheme);
+        applyTheme();
+        showToast(currentTheme === 'dark' ? '🌙 Night Mode enabled' : '☀️ Day Mode enabled');
+      });
+
+      // Voice & Command Event Listeners
+      document.getElementById('btnVoiceMic').addEventListener('click', toggleVoiceListening);
+
+      document.getElementById('voiceCmdInput').addEventListener('input', (e) => {
+        updateVoicePreview(e.target.value);
+      });
+
+      document.getElementById('voiceCommandForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        executeParsedCommand(document.getElementById('voiceCmdInput').value);
+      });
+
+      document.querySelectorAll('.voice-sample-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sample = btn.getAttribute('data-voice-sample');
+          document.getElementById('voiceCmdInput').value = sample;
+          executeParsedCommand(sample);
+        });
+      });
+
+      document.getElementById('btnToastUndo').addEventListener('click', () => {
+        if (!lastAddedTxId) return;
+        requireAdmin(() => {
+          state.transactions = state.transactions.filter((tx) => tx.id !== lastAddedTxId);
+          lastAddedTxId = null;
+          saveState();
+          renderAll();
+          showToast('Last entry undone!', false);
+        });
+      });
+
+      // Navigation & UI Controls (Free to view without PIN)
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      document.getElementById('btnGoFriends').addEventListener('click', () => switchTab('friends'));
+      document.getElementById('btnGoLedger').addEventListener('click', () => switchTab('ledger'));
+
+      document.getElementById('modeExpenseBtn').addEventListener('click', () => switchFormMode('expense'));
+      document.getElementById('modeDepositBtn').addEventListener('click', () => switchFormMode('deposit'));
+
+      document.getElementById('expAmount').addEventListener('input', updateSplitPreview);
+
+      document.querySelectorAll('.quick-amt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('expAmount').value = btn.getAttribute('data-quick-amt');
+          updateSplitPreview();
+        });
+      });
+
+      document.querySelectorAll('.cat-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.cat-chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          activeCategory = chip.getAttribute('data-cat');
+          document.getElementById('expPool').value = chip.getAttribute('data-pool');
+        });
+      });
+
+      document.getElementById('splitCheckboxes').addEventListener('click', (e) => {
+        const btn = e.target.closest('.split-toggle-btn');
+        if (!btn) return;
+        const id = btn.getAttribute('data-split-id');
+        if (selectedSplitIds.has(id)) {
+          if (selectedSplitIds.size > 1) selectedSplitIds.delete(id);
+        } else {
+          selectedSplitIds.add(id);
+        }
+        renderSplitCheckboxes();
+      });
+
+      document.getElementById('btnSelectAllSplit').addEventListener('click', () => {
+        state.friends.forEach((f) => selectedSplitIds.add(f.id));
+        renderSplitCheckboxes();
+      });
+
+      // Protected Mutating Actions (Require Admin PIN 1221)
+      document.getElementById('expenseForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = parseFloat(document.getElementById('expAmount').value);
+        if (!amount || amount <= 0) return;
+        const splitAmong = Array.from(selectedSplitIds);
+        if (splitAmong.length === 0) return;
+
+        requireAdmin(() => {
+          const id = 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          state.transactions.push({
+            id,
+            type: 'expense',
+            amount,
+            category: activeCategory,
+            pool: document.getElementById('expPool').value,
+            paidBy: document.getElementById('expPaidBy').value || 'pool',
+            note: document.getElementById('expNote').value.trim(),
+            datetime: document.getElementById('expDateTime').value || toLocalISOString(new Date()),
+            splitAmong,
+          });
+          lastAddedTxId = id;
+          saveState();
+
+          document.getElementById('expAmount').value = '';
+          document.getElementById('expNote').value = '';
+          document.getElementById('expDateTime').value = toLocalISOString(new Date());
+          renderAll();
+
+          const perHead = amount / splitAmong.length;
+          showToast(
+            state.lang === 'hi'
+              ? `${fmtINR(amount)} खर्च जुड़ा (${fmtINR(perHead)} प्रति दोस्त कटा)`
+              : `${fmtINR(amount)} added (${fmtINR(perHead)} per person)`,
+            true
+          );
+        });
+      });
+
+      document.querySelectorAll('.dep-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('depAmount').value = btn.getAttribute('data-dep-preset');
+          document.getElementById('depPool').value = btn.getAttribute('data-dep-pool');
+        });
+      });
+
+      document.getElementById('depositForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const friendId = document.getElementById('depFriend').value;
+        const amount = parseFloat(document.getElementById('depAmount').value);
+        if (!friendId || !amount || amount <= 0) return;
+
+        requireAdmin(() => {
+          const id = 'dep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          state.transactions.push({
+            id,
+            type: 'deposit',
+            friendId,
+            amount,
+            pool: document.getElementById('depPool').value,
+            note: document.getElementById('depNote').value.trim(),
+            datetime: document.getElementById('depDateTime').value || toLocalISOString(new Date()),
+          });
+          lastAddedTxId = id;
+          saveState();
+
+          document.getElementById('depAmount').value = '';
+          document.getElementById('depNote').value = '';
+          document.getElementById('depDateTime').value = toLocalISOString(new Date());
+          renderAll();
+
+          const friend = state.friends.find((f) => f.id === friendId);
+          showToast(
+            state.lang === 'hi'
+              ? `${friend ? friend.name : ''} के +${fmtINR(amount)} जमा हुए`
+              : `Recorded +${fmtINR(amount)} from ${friend ? friend.name : ''}`,
+            true
+          );
+        });
+      });
+
+      document.getElementById('addFriendForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('newFriendName');
+        const name = input.value.trim();
+        if (!name) return;
+        requireAdmin(() => {
+          const newId = 'f_' + Date.now();
+          state.friends.push({ id: newId, name });
+          selectedSplitIds.add(newId);
+          saveState();
+          input.value = '';
+          renderAll();
+          showToast(state.lang === 'hi' ? `${name} को ट्रिप में जोड़ा गया` : `${name} added to trip`);
+        });
+      });
+
+      document.getElementById('friendsDetailedGrid').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-friend]');
+        if (editBtn) {
+          const id = editBtn.getAttribute('data-edit-friend');
+          requireAdmin(() => {
+            const f = state.friends.find((x) => x.id === id);
+            if (!f) return;
+            document.getElementById('editFriendId').value = f.id;
+            document.getElementById('editFriendInput').value = f.name;
+            document.getElementById('editFriendModal').classList.remove('hidden');
+            document.getElementById('editFriendInput').focus();
+          });
+          return;
+        }
+
+        const quickDepBtn = e.target.closest('[data-quick-dep]');
+        if (quickDepBtn) {
+          const id = quickDepBtn.getAttribute('data-quick-dep');
+          requireAdmin(() => {
+            switchTab('overview');
+            switchFormMode('deposit');
+            document.getElementById('depFriend').value = id;
+            document.getElementById('depAmount').focus();
+          });
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-del-friend]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-del-friend');
+          requireAdmin(() => {
+            const f = state.friends.find((x) => x.id === id);
+            if (!f) return;
+            openConfirm(
+              state.lang === 'hi' ? 'दोस्त को हटाएं?' : 'Remove Friend?',
+              state.lang === 'hi'
+                ? `क्या आप "${f.name}" को लिस्ट से हटाना चाहते हैं? उनके जमा किए गए पैसे भी हट जाएंगे।`
+                : `Remove "${f.name}" from the trip? Their deposit entries will also be removed.`,
+              () => {
+                state.friends = state.friends.filter((x) => x.id !== id);
+                state.transactions = state.transactions
+                  .filter((tx) => !(tx.type === 'deposit' && tx.friendId === id))
+                  .map((tx) => {
+                    if (tx.type !== 'expense') return tx;
+                    return {
+                      ...tx,
+                      paidBy: tx.paidBy === id ? 'pool' : tx.paidBy,
+                      splitAmong: (tx.splitAmong || []).filter((sid) => sid !== id),
+                    };
+                  });
+                selectedSplitIds.delete(id);
+                saveState();
+                renderAll();
+                showToast(state.lang === 'hi' ? `${f.name} को हटाया गया` : `${f.name} removed`);
+              }
+            );
+          });
+        }
+      });
+
+      document.getElementById('cancelEditFriend').addEventListener('click', () => {
+        document.getElementById('editFriendModal').classList.add('hidden');
+      });
+      document.getElementById('editFriendForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editFriendId').value;
+        const name = document.getElementById('editFriendInput').value.trim();
+        if (!name) return;
+        const f = state.friends.find((x) => x.id === id);
+        if (f) {
+          f.name = name;
+          saveState();
+          renderAll();
+          showToast(state.lang === 'hi' ? 'नाम अपडेट हो गया' : 'Name updated');
+        }
+        document.getElementById('editFriendModal').classList.add('hidden');
+      });
+
+      document.getElementById('editExpSplitBox').addEventListener('click', (e) => {
+        const btn = e.target.closest('.edit-split-btn');
+        if (!btn) return;
+        const id = btn.getAttribute('data-edit-split-id');
+        if (editExpSplitIds.has(id)) {
+          if (editExpSplitIds.size > 1) editExpSplitIds.delete(id);
+        } else {
+          editExpSplitIds.add(id);
+        }
+        renderEditExpSplitBox();
+      });
+
+      document.getElementById('closeEditTxModal').addEventListener('click', () => {
+        document.getElementById('editTxModal').classList.add('hidden');
+      });
+      document.getElementById('cancelEditTxBtn').addEventListener('click', () => {
+        document.getElementById('editTxModal').classList.add('hidden');
+      });
+      document.getElementById('editTxForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const txId = document.getElementById('editTxId').value;
+        const tx = state.transactions.find((x) => x.id === txId);
+        if (!tx) return;
+        const amt = parseFloat(document.getElementById('editTxAmount').value);
+        if (!amt || amt <= 0) return;
+
+        tx.amount = amt;
+        tx.datetime = document.getElementById('editTxDateTime').value || tx.datetime;
+        tx.note = document.getElementById('editTxNote').value.trim();
+
+        if (tx.type === 'deposit') {
+          tx.friendId = document.getElementById('editDepFriend').value;
+          tx.pool = document.getElementById('editDepPool').value;
+        } else {
+          tx.category = document.getElementById('editExpCat').value;
+          tx.pool = document.getElementById('editExpPool').value;
+          tx.paidBy = document.getElementById('editExpPaidBy').value;
+          if (editExpSplitIds.size > 0) {
+            tx.splitAmong = Array.from(editExpSplitIds);
+          }
+        }
+
+        saveState();
+        document.getElementById('editTxModal').classList.add('hidden');
+        renderAll();
+        showToast(state.lang === 'hi' ? 'एंट्री अपडेट हो गई!' : 'Entry updated!');
+      });
+
+      document.getElementById('ledgerFilters').addEventListener('click', (e) => {
+        const pill = e.target.closest('.filter-pill');
+        if (!pill) return;
+        document.querySelectorAll('.filter-pill').forEach((p) => p.classList.remove('active'));
+        pill.classList.add('active');
+        activeLedgerFilter = pill.getAttribute('data-filter');
+        renderAll();
+      });
+
+      document.getElementById('fullLedgerList').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-tx]');
+        if (editBtn) {
+          const txId = editBtn.getAttribute('data-edit-tx');
+          requireAdmin(() => openEditTxModal(txId));
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-tx]');
+        if (delBtn) {
+          const txId = delBtn.getAttribute('data-del-tx');
+          requireAdmin(() => {
+            openConfirm(
+              state.lang === 'hi' ? 'एंट्री हटाएं?' : 'Delete Entry?',
+              state.lang === 'hi'
+                ? 'क्या आप इस लेन-देन को हटाना चाहते हैं? सबका हिसाब अपने आप अपडेट हो जाएगा।'
+                : 'Delete this transaction? All balances will recalculate automatically.',
+              () => {
+                state.transactions = state.transactions.filter((tx) => tx.id !== txId);
+                saveState();
+                renderAll();
+                showToast(state.lang === 'hi' ? 'एंट्री हटाई गई' : 'Entry deleted');
+              }
+            );
+          });
+        }
+      });
+
+      document.getElementById('cancelConfirmBtn').addEventListener('click', () => {
+        document.getElementById('confirmModal').classList.add('hidden');
+        pendingConfirmAction = null;
+      });
+      document.getElementById('okConfirmBtn').addEventListener('click', () => {
+        document.getElementById('confirmModal').classList.add('hidden');
+        if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+        pendingConfirmAction = null;
+      });
+
+      document.getElementById('btnBackupModal').addEventListener('click', () => {
+        document.getElementById('backupModal').classList.remove('hidden');
+      });
+      document.getElementById('closeBackupModal').addEventListener('click', () => {
+        document.getElementById('backupModal').classList.add('hidden');
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const dateTag = new Date().toISOString().slice(0, 10);
+        triggerDownload(`jaisalmer_trip_backup_${dateTag}.json`, JSON.stringify(state, null, 2), 'application/json');
+        showToast('Backup (.json) downloaded!');
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const m = computeMetrics();
+        const rows = [['Date & Time', 'Type', 'Category/Pool', 'Paid By / Friend', 'Amount (INR)', 'Split Among', 'Note']];
+        const sorted = [...state.transactions].sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+        sorted.forEach((tx) => {
+          const esc = (v) => '"' + String(v || '').replace(/"/g, '""') + '"';
+          if (tx.type === 'deposit') {
+            const fname = m.friendMap[tx.friendId] ? m.friendMap[tx.friendId].name : '';
+            rows.push([esc(tx.datetime), 'Deposit', esc(tx.pool), esc(fname), tx.amount, '', esc(tx.note)]);
+          } else {
+            const payer = tx.paidBy && tx.paidBy !== 'pool' && m.friendMap[tx.paidBy] ? m.friendMap[tx.paidBy].name : 'Common Pool';
+            const splitNames = (tx.splitAmong || []).map((id) => (m.friendMap[id] ? m.friendMap[id].name : '')).filter(Boolean).join('; ');
+            rows.push([esc(tx.datetime), 'Expense', esc(`${tx.category} (${tx.pool})`), esc(payer), -tx.amount, esc(splitNames), esc(tx.note)]);
+          }
+        });
+        const csv = rows.map((r) => r.join(',')).join('\n');
+        const dateTag = new Date().toISOString().slice(0, 10);
+        triggerDownload(`jaisalmer_trip_passbook_${dateTag}.csv`, csv, 'text/csv;charset=utf-8;');
+        showToast('Excel Passbook (.csv) downloaded!');
+      });
+
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const rawText = String(reader.result || '');
+          requireAdmin(() => {
+            try {
+              const parsed = JSON.parse(rawText);
+              if (!parsed || !Array.isArray(parsed.friends) || !Array.isArray(parsed.transactions)) {
+                showToast('Invalid backup file format');
+                return;
+              }
+              state = {
+                lang: parsed.lang === 'hi' ? 'hi' : 'en',
+                friends: parsed.friends,
+                transactions: parsed.transactions,
+              };
+              selectedSplitIds = new Set(state.friends.map((f) => f.id));
+              saveState();
+              document.getElementById('backupModal').classList.add('hidden');
+              renderAll();
+              showToast('Trip backup restored successfully!');
+            } catch (err) {
+              showToast('Could not read backup file');
+            }
+          });
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnLang').addEventListener('click', () => {
+        state.lang = state.lang === 'hi' ? 'en' : 'hi';
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btnDemo').addEventListener('click', () => {
+        requireAdmin(() => {
+          state = createDemoState();
+          selectedSplitIds = new Set(state.friends.map((f) => f.id));
+          saveState();
+          renderAll();
+          showToast(state.lang === 'hi' ? 'उदाहरण डेटा लोड हो गया' : 'Demo loaded (Own-Pocket + Unpaid friend)');
+        });
+      });
+
+      document.getElementById('btnResetModal').addEventListener('click', () => {
+        requireAdmin(() => {
+          document.getElementById('resetModal').classList.remove('hidden');
+        });
+      });
+      document.getElementById('closeResetModal').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.add('hidden');
+      });
+      document.getElementById('btnReset4000').addEventListener('click', () => {
+        state = createFresh4000State();
+        selectedSplitIds = new Set(state.friends.map((f) => f.id));
+        saveState();
+        document.getElementById('resetModal').classList.add('hidden');
+        renderAll();
+        showToast(state.lang === 'hi' ? '5 दोस्त × ₹4,000 पूल सेट हो गया' : 'Fresh 5 × ₹4,000 pool ready');
+      });
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        state = createDemoState();
+        selectedSplitIds = new Set(state.friends.map((f) => f.id));
+        saveState();
+        document.getElementById('resetModal').classList.add('hidden');
+        renderAll();
+        showToast(state.lang === 'hi' ? 'उदाहरण डेटा लोड हो गया' : 'Demo data loaded');
+      });
+      document.getElementById('btnResetBlank').addEventListener('click', () => {
+        state = createBlankState();
+        selectedSplitIds = new Set(state.friends.map((f) => f.id));
+        saveState();
+        document.getElementById('resetModal').classList.add('hidden');
+        renderAll();
+        showToast(state.lang === 'hi' ? 'खाली ट्रिप शुरू हो गया (₹0)' : 'Blank trip started');
+      });
+
+      document.getElementById('btnCopySettle').addEventListener('click', () => {
+        const m = computeMetrics();
+        const lines = ['🤝 *Jaisalmer Trip — Final Settlement Plan*'];
+        if (m.debtors.length > 0) {
+          lines.push('', '*1. Collect into Trip Pool:*');
+          m.debtors.forEach((d) => lines.push(`🔴 ${d.name} → pays *${fmtINR(d.amount)}* to Trip Pool`));
+        }
+        if (m.creditors.length > 0) {
+          lines.push('', '*2. Refund from Trip Pool:*');
+          m.creditors.forEach((c) => lines.push(`🟢 Trip Pool → refunds *${fmtINR(c.amount)}* to ${c.name}`));
+        }
+        if (m.debtors.length === 0 && m.creditors.length === 0) {
+          lines.push('All friends are completely settled (₹0).');
+        }
+        copyTextToClipboard(lines.join('\n'), 'Settlement plan copied!');
+      });
+
+      document.getElementById('btnShareWa').addEventListener('click', () => {
+        const m = computeMetrics();
+        const lines = [
+          '🏜️ *Jaisalmer Trip Hisab (Live Summary)*',
+          `💰 Total Collected: ${fmtINR(m.totalCollected)}`,
+          `💸 Total Spent: ${fmtINR(m.totalSpent)} (Pool: ${fmtINR(m.poolSpent)} | Own-Pocket: ${fmtINR(m.ownPocketSpent)})`,
+          `👛 Pool Balance Left: ${fmtSignedINR(m.poolTotalLeft).replace(/^\+/, '')}`,
+          `🚗 Travel Pool: ${fmtINR(m.travelSpent)} / ${fmtINR(m.travelCollected)}`,
+          `🏨 Hotel Pool: ${fmtINR(m.hotelSpent)} / ${fmtINR(m.hotelCollected)}`,
+          '',
+          '*👥 Live Balance by Friend (+ / -):*',
+        ];
+        m.friendStats.forEach((fs) => {
+          const icon = fs.balance > 0.005 ? '🟢' : fs.balance < -0.005 ? '🔴' : '⚪';
+          lines.push(`${icon} ${fs.name}: *${fmtSignedINR(fs.balance)}* (Given: ${fmtINR(fs.givenTotal)} | Share: ${fmtINR(fs.shareTotal)})`);
+        });
+        if (m.debtors.length > 0 || m.creditors.length > 0) {
+          lines.push('', '*🤝 Final Settlement:*');
+          m.debtors.forEach((d) => lines.push(`• ${d.name} pays ${fmtINR(d.amount)} to Pool`));
+          m.creditors.forEach((c) => lines.push(`• Pool refunds ${fmtINR(c.amount)} to ${c.name}`));
+        }
+        copyTextToClipboard(lines.join('\n'), state.lang === 'hi' ? 'व्हाट्सएप रिपोर्ट कॉपी हो गई!' : 'WhatsApp report copied!');
+      });
+
+      // -------------------------------------------------------------
+      // LIVE CLOUD SYNC (Firebase Realtime Database REST + Polling)
+      // -------------------------------------------------------------
+      function normalizeFirebaseUrl(raw) {
+        if (!raw) return '';
+        let u = String(raw).trim().replace(/\s+/g, '');
+        if (!u) return '';
+        if (!/^https:\/\//i.test(u)) return '';
+        // Strip trailing slash and any .json path
+        u = u.replace(/\/jaisalmer_trip\.json$/i, '').replace(/\.json$/i, '').replace(/\/+$/, '');
+        if (!/(firebaseio\.com|firebasedatabase\.app)$/i.test(new URL(u).hostname)) {
+          return '';
+        }
+        return u;
+      }
+
+      function loadSyncUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const fromParam = params.get('sync');
+          if (fromParam) {
+            const clean = normalizeFirebaseUrl(fromParam);
+            if (clean) {
+              localStorage.setItem(SYNC_URL_KEY, clean);
+              return clean;
+            }
+          }
+        } catch (e) {}
+        try {
+          const saved = localStorage.getItem(SYNC_URL_KEY);
+          if (saved) {
+            const clean = normalizeFirebaseUrl(saved);
+            if (clean) return clean;
+          }
+        } catch (e) {}
+        return normalizeFirebaseUrl(DEFAULT_FIREBASE_URL);
+      }
+
+      function buildShareLiveUrl() {
+        if (!cloudSyncUrl) return window.location.href;
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('sync', cloudSyncUrl);
+          return u.toString();
+        } catch (e) {
+          return window.location.href.split('?')[0] + '?sync=' + encodeURIComponent(cloudSyncUrl);
+        }
+      }
+
+      function setCloudStatusUI(mode, msg) {
+        const dot = document.getElementById('cloudDot');
+        const label = document.getElementById('cloudSyncLabel');
+        const modalDot = document.getElementById('cloudModalDot');
+        const statusText = document.getElementById('cloudStatusText');
+        const modalTime = document.getElementById('cloudModalLastTime');
+        const banner = document.getElementById('liveSyncBanner');
+        const bannerText = document.getElementById('liveSyncBannerText');
+        const bannerTime = document.getElementById('liveSyncTime');
+        const shareSection = document.getElementById('cloudShareSection');
+        const shareInput = document.getElementById('cloudShareLinkInput');
+
+        const dotClass =
+          mode === 'live' ? 'bg-emerald-400 live-dot' :
+          mode === 'syncing' ? 'bg-amber-400' :
+          mode === 'error' ? 'bg-rose-400' : 'bg-stone-400';
+
+        if (dot) dot.className = 'w-2 h-2 rounded-full ' + dotClass;
+        if (modalDot) modalDot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + dotClass;
+        if (label) {
+          label.textContent =
+            mode === 'live' ? 'Live' :
+            mode === 'syncing' ? 'Syncing…' :
+            mode === 'error' ? 'Sync Err' : 'Live Sync';
+        }
+        if (statusText) statusText.textContent = msg;
+
+        const timeStr = cloudLastSyncedAt
+          ? 'Updated ' + new Date(cloudLastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+          : '';
+        if (modalTime) modalTime.textContent = timeStr;
+        if (bannerTime) bannerTime.textContent = timeStr;
+
+        if (cloudSyncUrl && (mode === 'live' || mode === 'syncing' || mode === 'error')) {
+          banner.classList.remove('hidden');
+          if (bannerText) {
+            bannerText.textContent =
+              mode === 'error'
+                ? 'Live Sync paused (check internet or Firebase rules)'
+                : (state.lastChangeText ? `Live Sync ON • ${state.lastChangeText}` : 'Live Sync ON — Admin changes auto-update on every phone.');
+          }
+          shareSection.classList.remove('hidden');
+          shareInput.value = buildShareLiveUrl();
+        } else {
+          banner.classList.add('hidden');
+          shareSection.classList.add('hidden');
+        }
+      }
+
+      async function pushStateToCloud(showSuccessToast) {
+        if (!cloudSyncUrl || isCloudPushing) return;
+        isCloudPushing = true;
+        setCloudStatusUI('syncing', 'Pushing update to cloud…');
+        try {
+          if (!state.updatedAt) state.updatedAt = Date.now();
+          const res = await fetch(cloudSyncUrl + '/jaisalmer_trip.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          cloudLastSyncedAt = Date.now();
+          setCloudStatusUI('live', 'Live Sync active — all phones updated');
+          if (showSuccessToast) showToast('☁️ Local data pushed live to all phones!');
+        } catch (err) {
+          setCloudStatusUI('error', 'Could not push (check Firebase URL / test mode rules)');
+          if (showSuccessToast) showToast('⚠️ Sync failed — check Firebase URL & internet');
+        } finally {
+          isCloudPushing = false;
+        }
+      }
+
+      async function pullStateFromCloud(isInitial) {
+        if (!cloudSyncUrl || isCloudPushing) return;
+        try {
+          const res = await fetch(cloudSyncUrl + '/jaisalmer_trip.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const remote = await res.json();
+          cloudLastSyncedAt = Date.now();
+
+          if (!remote) {
+            if (isInitial && isAdminUnlocked) {
+              await pushStateToCloud(false);
+            } else {
+              setCloudStatusUI('live', 'Connected (waiting for Admin data)');
+            }
+            return;
+          }
+
+          if (remote && Array.isArray(remote.friends) && Array.isArray(remote.transactions)) {
+            const remoteTs = Number(remote.updatedAt || 0);
+            const localTs = Number(state.updatedAt || 0);
+            if (remoteTs > localTs || (isInitial && !isAdminUnlocked && remoteTs >= localTs)) {
+              const keepLang = state.lang || 'en';
+              isApplyingRemote = true;
+              state = remote;
+              if (!state.lang) state.lang = keepLang;
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+              renderAll();
+              isApplyingRemote = false;
+              if (!isInitial) {
+                showToast('🔄 ' + (state.lastChangeText || 'Live update from Admin!'));
+              }
+            }
+          }
+          setCloudStatusUI('live', 'Live Sync active — synced with cloud');
+        } catch (err) {
+          setCloudStatusUI('error', 'Sync error — check internet or Firebase test mode');
+        }
+      }
+
+      function stopCloudPolling() {
+        if (cloudPollTimer) {
+          clearInterval(cloudPollTimer);
+          cloudPollTimer = null;
+        }
+      }
+
+      function startCloudSync(url) {
+        stopCloudPolling();
+        cloudSyncUrl = normalizeFirebaseUrl(url);
+        if (!cloudSyncUrl) {
+          setCloudStatusUI('off', 'Not connected — saving on this phone only');
+          return;
+        }
+        setCloudStatusUI('syncing', 'Connecting to Firebase…');
+        pullStateFromCloud(true);
+        cloudPollTimer = setInterval(() => {
+          if (!document.hidden && cloudSyncUrl && !isCloudPushing) {
+            pullStateFromCloud(false);
+          }
+        }, 3500);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && cloudSyncUrl && !isCloudPushing) {
+          pullStateFromCloud(false);
+        }
+      });
+
+      // Cloud Sync Modal Events
+      const cloudModal = document.getElementById('cloudSyncModal');
+      document.getElementById('btnCloudSync').addEventListener('click', () => {
+        document.getElementById('cloudUrlInput').value = cloudSyncUrl || '';
+        if (cloudSyncUrl) {
+          document.getElementById('cloudShareSection').classList.remove('hidden');
+          document.getElementById('cloudShareLinkInput').value = buildShareLiveUrl();
+        }
+        cloudModal.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('closeCloudSyncModal').addEventListener('click', () => {
+        cloudModal.classList.add('hidden');
+      });
+      cloudModal.addEventListener('click', (e) => {
+        if (e.target === cloudModal) cloudModal.classList.add('hidden');
+      });
+
+      document.getElementById('cloudSyncForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        requireAdmin(() => {
+          const raw = document.getElementById('cloudUrlInput').value;
+          const clean = normalizeFirebaseUrl(raw);
+          if (!clean) {
+            showToast('⚠️ Enter a valid https://...firebaseio.com or .firebasedatabase.app URL');
+            return;
+          }
+          try { localStorage.setItem(SYNC_URL_KEY, clean); } catch (err) {}
+          startCloudSync(clean);
+          showToast('☁️ Connected! Live Cloud Sync enabled.');
+        });
+      });
+
+      document.getElementById('btnCloudPushNow').addEventListener('click', () => {
+        requireAdmin(() => {
+          if (!cloudSyncUrl) {
+            showToast('⚠️ First paste & save your Firebase URL above.');
+            return;
+          }
+          state.updatedAt = Date.now();
+          state.lastChangeText = describeLatestChange();
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+          pushStateToCloud(true);
+        });
+      });
+
+      document.getElementById('btnCloudDisconnect').addEventListener('click', () => {
+        requireAdmin(() => {
+          stopCloudPolling();
+          cloudSyncUrl = '';
+          cloudLastSyncedAt = 0;
+          try { localStorage.removeItem(SYNC_URL_KEY); } catch (err) {}
+          document.getElementById('cloudUrlInput').value = '';
+          setCloudStatusUI('off', 'Not connected — saving on this phone only');
+          showToast('Disconnected from Live Cloud Sync');
+        });
+      });
+
+      document.getElementById('btnCopyLiveLink').addEventListener('click', () => {
+        const link = buildShareLiveUrl();
+        copyTextToClipboard(link, 'Live sync link copied! Share on WhatsApp.');
+      });
+
+      document.getElementById('btnSyncRefreshNow').addEventListener('click', () => {
+        if (cloudSyncUrl) {
+          setCloudStatusUI('syncing', 'Refreshing…');
+          pullStateFromCloud(false);
+        }
+      });
+
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Init DateTimes, Theme, Render & Auto-Connect Sync
+      document.getElementById('expDateTime').value = toLocalISOString(new Date());
+      document.getElementById('depDateTime').value = toLocalISOString(new Date());
+      applyTheme();
+      renderAll();
+      const initialSyncUrl = loadSyncUrl();
+      if (initialSyncUrl) startCloudSync(initialSyncUrl);
+    })();
+  </script>
+</body>
+</html>
